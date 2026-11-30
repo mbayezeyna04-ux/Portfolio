@@ -1,4 +1,5 @@
 import 'server-only';
+import { FALLBACK, type AboutContent, type FaqContent, type HomeContent, type ProcessContent } from '@/content/site';
 import { storagePublicUrl } from './supabase/env';
 import { createSessionClient } from './supabase/server';
 
@@ -150,4 +151,177 @@ export async function loadAccent(): Promise<string> {
   } catch {
     return '#00638E';
   }
+}
+
+/* ---------- Étape 5 : contenu, réglages, agenda, tableau de bord ---------- */
+
+/** Date du jour à Dakar (AAAA-MM-JJ), pour les retards de l'agenda. */
+export function todayDakar(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Dakar' }).format(new Date());
+}
+
+export type PhotoSlot = { mediaId: string | null; alt: string; src: string; width: number; height: number };
+export type AdminContent = {
+  home: HomeContent;
+  process: ProcessContent;
+  faq: FaqContent;
+  about: AboutContent;
+  photos: { home: PhotoSlot; about: PhotoSlot };
+};
+
+const merge = <T extends object>(base: T, value: unknown): T =>
+  value && typeof value === 'object' && !Array.isArray(value) ? { ...base, ...(value as Partial<T>) } : base;
+
+/** Textes du site tels qu'enregistrés (complétés par le contenu de secours si une clé manque). */
+export async function loadContent(): Promise<AdminContent> {
+  const sb = await createSessionClient();
+  const { data, error } = await sb.from('site_content').select('key, value, verified');
+  if (error) throw new Error(error.message);
+  const row = new Map((data ?? []).map((r) => [r.key as string, r]));
+  const v = (k: string) => row.get(k)?.value;
+
+  const refs = (v('photos') ?? {}) as { home?: { mediaId?: string; alt?: string }; about?: { mediaId?: string; alt?: string } };
+  const ids = [refs.home?.mediaId, refs.about?.mediaId].filter((x): x is string => !!x);
+  const media = new Map<string, MediaRow>();
+  if (ids.length) {
+    const res = await sb.from('media').select('id, path, name, alt, width, height, size, created_at').in('id', ids);
+    (res.data as MediaRow[] | null)?.forEach((m) => media.set(m.id, m));
+  }
+  const slot = (ref: { mediaId?: string; alt?: string } | undefined, base: { path: string; alt: string; width: number; height: number }): PhotoSlot => {
+    const m = ref?.mediaId ? media.get(ref.mediaId) : undefined;
+    return m
+      ? { mediaId: m.id, alt: ref?.alt || m.alt, src: mediaSrc(m.path), width: m.width ?? 1000, height: m.height ?? 1400 }
+      : { mediaId: null, alt: ref?.alt || base.alt, src: base.path, width: base.width, height: base.height };
+  };
+
+  return {
+    home: merge(FALLBACK.home, v('home')),
+    process: { ...merge(FALLBACK.process, v('process')), verified: row.get('process')?.verified ?? false },
+    faq: { ...merge(FALLBACK.faq, v('faq')), verified: row.get('faq')?.verified ?? false },
+    about: merge(FALLBACK.about, v('about')),
+    photos: { home: slot(refs.home, FALLBACK.photos.home), about: slot(refs.about, FALLBACK.photos.about) },
+  };
+}
+
+export type AdminSettings = {
+  email: string;
+  instagram_handle: string;
+  instagram_url: string;
+  behance_handle: string;
+  behance_url: string;
+  linkedin_handle: string;
+  linkedin_url: string;
+  whatsapp: string;
+  notify_enabled: boolean;
+  notify_email: string;
+  confirm_enabled: boolean;
+  confirm_text: string;
+  accent_color: string;
+  seo_title: string;
+  seo_description: string;
+};
+
+export async function loadSettingsAdmin(): Promise<AdminSettings> {
+  const sb = await createSessionClient();
+  const { data, error } = await sb
+    .from('settings')
+    .select('email, instagram_handle, instagram_url, behance_handle, behance_url, linkedin_handle, linkedin_url, whatsapp, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color, seo_title, seo_description')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const s = FALLBACK.settings;
+  return (
+    (data as AdminSettings | null) ?? {
+      email: s.email,
+      instagram_handle: s.socials[0].handle,
+      instagram_url: '',
+      behance_handle: s.socials[1].handle,
+      behance_url: '',
+      linkedin_handle: s.socials[2].handle,
+      linkedin_url: '',
+      whatsapp: s.whatsapp,
+      notify_enabled: true,
+      notify_email: '',
+      confirm_enabled: true,
+      confirm_text: '',
+      accent_color: '#00638E',
+      seo_title: s.seoTitle,
+      seo_description: s.seoDescription,
+    }
+  );
+}
+
+export type TaskTag = 'client' | 'rdv' | 'portfolio' | 'perso';
+export type AdminTask = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  tag: TaskTag;
+  urgent: boolean;
+  note: string;
+  linkType: 'project' | 'message' | null;
+  linkId: string | null;
+  done: boolean;
+};
+export type LinkOption = { type: 'project' | 'message'; id: string; label: string };
+
+type TaskRow = { id: string; title: string; date: string; time: string | null; tag: TaskTag; urgent: boolean; note: string; link_type: 'project' | 'message' | null; link_id: string | null; done: boolean };
+
+const toTask = (t: TaskRow): AdminTask => ({
+  id: t.id,
+  title: t.title,
+  date: t.date,
+  time: t.time ? t.time.slice(0, 5) : '',
+  tag: t.tag,
+  urgent: t.urgent,
+  note: t.note,
+  linkType: t.link_type,
+  linkId: t.link_id,
+  done: t.done,
+});
+
+/** Tâches de l'agenda et liste des projets et messages auxquels les lier. */
+export async function loadTasks(): Promise<{ tasks: AdminTask[]; links: LinkOption[] }> {
+  const sb = await createSessionClient();
+  const [t, p, m] = await Promise.all([
+    sb.from('tasks').select('id, title, date, time, tag, urgent, note, link_type, link_id, done').order('date').order('time', { nullsFirst: false }).limit(3000),
+    sb.from('projects').select('id, title').is('deleted_at', null).order('position'),
+    sb.from('messages').select('id, name').order('created_at', { ascending: false }).limit(200),
+  ]);
+  const error = t.error ?? p.error ?? m.error;
+  if (error) throw new Error(error.message);
+  return {
+    tasks: ((t.data ?? []) as TaskRow[]).map(toTask),
+    links: [
+      ...(p.data ?? []).map((x) => ({ type: 'project' as const, id: x.id as string, label: `Projet : ${x.title}` })),
+      ...(m.data ?? []).map((x) => ({ type: 'message' as const, id: x.id as string, label: `Message : ${x.name}` })),
+    ],
+  };
+}
+
+/** Badges du menu : nouveaux messages et tâches en retard. */
+export async function loadBadges(): Promise<{ messages: number; late: number }> {
+  try {
+    const sb = await createSessionClient();
+    const [m, t] = await Promise.all([
+      sb.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'nouveau'),
+      sb.from('tasks').select('id', { count: 'exact', head: true }).eq('done', false).lt('date', todayDakar()),
+    ]);
+    return { messages: m.count ?? 0, late: t.count ?? 0 };
+  } catch {
+    return { messages: 0, late: 0 };
+  }
+}
+
+/** Tableau de bord : alerte messages, chiffres, journal. */
+export async function loadDashboardExtras() {
+  const sb = await createSessionClient();
+  const [msgs, log] = await Promise.all([
+    sb.from('messages').select('name').eq('status', 'nouveau').order('created_at', { ascending: false }).limit(20),
+    sb.from('activity_log').select('text, created_at').order('created_at', { ascending: false }).limit(6),
+  ]);
+  return {
+    newMessages: (msgs.data ?? []).map((x) => x.name as string),
+    log: (log.data ?? []).map((x) => ({ text: x.text as string, at: x.created_at as string })),
+  };
 }

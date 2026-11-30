@@ -105,7 +105,7 @@ async function fetchFromSupabase(): Promise<SiteData | null> {
     sb.from('site_content').select('key, value, verified'),
     sb
       .from('settings')
-      .select('email, instagram_handle, instagram_url, behance_handle, behance_url, linkedin_handle, linkedin_url, whatsapp, seo_title, seo_description')
+      .select('email, instagram_handle, instagram_url, behance_handle, behance_url, linkedin_handle, linkedin_url, whatsapp, seo_title, seo_description, accent_color')
       .maybeSingle(),
   ]);
 
@@ -147,6 +147,7 @@ async function fetchFromSupabase(): Promise<SiteData | null> {
         whatsapp: s.whatsapp,
         seoTitle: s.seo_title || FALLBACK.settings.seoTitle,
         seoDescription: s.seo_description || FALLBACK.settings.seoDescription,
+        accentColor: /^#[0-9A-Fa-f]{6}$/.test(s.accent_color ?? '') ? s.accent_color : FALLBACK.settings.accentColor,
       }
     : FALLBACK.settings;
 

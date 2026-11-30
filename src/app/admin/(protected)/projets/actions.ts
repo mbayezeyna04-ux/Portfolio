@@ -2,6 +2,7 @@
 
 import { requireAdmin } from '@/lib/auth';
 import { PROJECT_TYPES, slugify } from '@/lib/format';
+import { logActivity } from '@/lib/activity';
 import { revalidateSite } from '@/lib/revalidate';
 import { createSessionClient } from '@/lib/supabase/server';
 
@@ -28,12 +29,16 @@ function explain(e: DbError): string {
 }
 
 /** Vérifie l'administratrice, exécute l'écriture, remet le site à jour. */
-async function run<T extends object>(fn: (sb: Awaited<ReturnType<typeof createSessionClient>>) => Promise<T | DbError>): Promise<Result<T>> {
+async function run<T extends object>(
+  fn: (sb: Awaited<ReturnType<typeof createSessionClient>>) => Promise<T | DbError>,
+  log?: (out: T) => string,
+): Promise<Result<T>> {
   await requireAdmin();
   const sb = await createSessionClient();
   try {
     const out = await fn(sb);
     if ('message' in out && typeof out.message === 'string' && !('ok' in out)) return { ok: false, error: explain(out as DbError) };
+    if (log) await logActivity(sb, log(out as T));
     revalidateSite();
     return { ok: true, ...(out as T) };
   } catch (e) {
@@ -69,35 +74,47 @@ async function topPosition(sb: Sb): Promise<number> {
 
 export async function setPublished(id: string, published: boolean) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run(async (sb) => {
-    const { error } = await sb.from('projects').update({ published }).eq('id', id);
-    return error ?? {};
-  });
+  return run<{ title: string }>(
+    async (sb) => {
+      const { data, error } = await sb.from('projects').update({ published }).eq('id', id).select('title').single();
+      return error ?? { title: data.title as string };
+    },
+    (o) => `Projet « ${o.title} » ${published ? 'publié' : 'passé en brouillon'}`,
+  );
 }
 
 export async function setFeatured(id: string, featured: boolean) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run(async (sb) => {
-    const { error } = await sb.from('projects').update({ featured }).eq('id', id);
-    return error ?? {};
-  });
+  return run<{ title: string }>(
+    async (sb) => {
+      const { data, error } = await sb.from('projects').update({ featured }).eq('id', id).select('title').single();
+      return error ?? { title: data.title as string };
+    },
+    (o) => `Projet « ${o.title} » ${featured ? 'mis en avant' : "retiré de l'accueil"}`,
+  );
 }
 
 export async function reorderProjects(ids: string[]) {
   if (!Array.isArray(ids) || !ids.every(isId)) return { ok: false, error: 'Ordre invalide.' } as const;
-  return run(async (sb) => {
-    const { error } = await sb.rpc('reorder_projects', { ids });
-    return error ?? {};
-  });
+  return run(
+    async (sb) => {
+      const { error } = await sb.rpc('reorder_projects', { ids });
+      return error ?? {};
+    },
+    () => 'Ordre des projets modifié',
+  );
 }
 
 /** Met à la corbeille (le projet quitte aussi l'accueil). */
 export async function trashProject(id: string) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run(async (sb) => {
-    const { error } = await sb.from('projects').update({ deleted_at: new Date().toISOString(), featured: false }).eq('id', id);
-    return error ?? {};
-  });
+  return run<{ title: string }>(
+    async (sb) => {
+      const { data, error } = await sb.from('projects').update({ deleted_at: new Date().toISOString(), featured: false }).eq('id', id).select('title').single();
+      return error ?? { title: data.title as string };
+    },
+    (o) => `Projet « ${o.title} » mis à la corbeille`,
+  );
 }
 
 /**
@@ -107,25 +124,31 @@ export async function trashProject(id: string) {
  */
 export async function restoreProject(id: string, undo?: { featured: boolean }) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run(async (sb) => {
-    const patch = undo ? { deleted_at: null, featured: undo.featured } : { deleted_at: null, featured: false, position: await topPosition(sb) };
-    const { error } = await sb.from('projects').update(patch).eq('id', id);
-    return error ?? {};
-  });
+  return run<{ title: string }>(
+    async (sb) => {
+      const patch = undo ? { deleted_at: null, featured: undo.featured } : { deleted_at: null, featured: false, position: await topPosition(sb) };
+      const { data, error } = await sb.from('projects').update(patch).eq('id', id).select('title').single();
+      return error ?? { title: data.title as string };
+    },
+    (o) => `Projet « ${o.title} » restauré`,
+  );
 }
 
 export async function deleteProjectForever(id: string) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run(async (sb) => {
-    const { error } = await sb.from('projects').delete().eq('id', id);
-    return error ?? {};
-  });
+  return run<{ title: string }>(
+    async (sb) => {
+      const { data, error } = await sb.from('projects').delete().eq('id', id).select('title').single();
+      return error ?? { title: data.title as string };
+    },
+    (o) => `Projet « ${o.title} » supprimé définitivement`,
+  );
 }
 
 /** Copie en brouillon, placée juste après l'original. */
 export async function duplicateProject(id: string) {
   if (!isId(id)) return { ok: false, error: 'Projet introuvable.' } as const;
-  return run<{ id: string }>(async (sb) => {
+  return run<{ id: string; title: string }>(async (sb) => {
     const { data: p, error } = await sb
       .from('projects')
       .select('slug, title, client, type, agency_credit, month, year, year_end, context, work, cover_media_id, project_categories(category_id), project_images(media_id, position)')
@@ -169,8 +192,8 @@ export async function duplicateProject(id: string) {
     ids.splice(ids.indexOf(id) + 1, 0, created.id);
     const { error: e5 } = await sb.rpc('reorder_projects', { ids });
     if (e5) return e5;
-    return { id: created.id as string };
-  });
+    return { id: created.id as string, title: p.title as string };
+  }, (o) => `Projet « ${o.title} » dupliqué en brouillon`);
 }
 
 /* ---------- Formulaire ---------- */
@@ -259,7 +282,7 @@ export async function saveProject(input: ProjectInput) {
       if (e6) return e6;
     }
     return { id: id!, slug };
-  });
+  }, () => `Projet « ${title} » enregistré${input.published ? '' : ' en brouillon'}`);
 }
 
 /* ---------- Catégories ---------- */
@@ -279,7 +302,7 @@ export async function addCategory(name: string, position?: number) {
     const { data, error } = await sb.from('categories').insert({ name: n, position: pos }).select('id').single();
     if (error) return error;
     return { id: data.id as string };
-  });
+  }, () => `Catégorie « ${n} » ajoutée`);
 }
 
 export async function renameCategory(id: string, name: string) {
@@ -290,7 +313,7 @@ export async function renameCategory(id: string, name: string) {
   return run(async (sb) => {
     const { error } = await sb.from('categories').update({ name: n }).eq('id', id);
     return error ?? {};
-  });
+  }, () => `Catégorie renommée en « ${n} »`);
 }
 
 export async function reorderCategories(ids: string[]) {
@@ -304,11 +327,11 @@ export async function reorderCategories(ids: string[]) {
 /** Supprime une catégorie vide (refusé si un projet, même en corbeille, l'utilise encore). */
 export async function deleteCategory(id: string) {
   if (!isId(id)) return { ok: false, error: 'Catégorie introuvable.' } as const;
-  return run(async (sb) => {
+  return run<{ name: string }>(async (sb) => {
     const { count, error } = await sb.from('project_categories').select('project_id', { count: 'exact', head: true }).eq('category_id', id);
     if (error) return error;
     if (count) fail("Déplace d'abord les projets de cette catégorie.");
-    const { error: e2 } = await sb.from('categories').delete().eq('id', id);
-    return e2 ?? {};
-  });
+    const { data, error: e2 } = await sb.from('categories').delete().eq('id', id).select('name').single();
+    return e2 ?? { name: data.name as string };
+  }, (o) => `Catégorie « ${o.name} » supprimée`);
 }

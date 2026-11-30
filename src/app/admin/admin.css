@@ -173,3 +173,6 @@ html[data-mode=light] .app{--blue2:color-mix(in srgb,var(--blue) 12%,transparent
 .empty a{color:var(--acct)}
 .preview img,.med img,.pp img{height:auto}
 @media(max-width:600px){.row img,.row .thumb{width:52px!important;height:36px!important}}
+.mini img,.slot img{height:auto}
+.slot img{height:170px}
+.day h3{flex-wrap:wrap;row-gap:4px}

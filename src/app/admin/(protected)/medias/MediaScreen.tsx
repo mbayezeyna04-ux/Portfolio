@@ -8,29 +8,8 @@ import { fileSize } from '@/lib/format';
 import { AdminIcon } from '../../AdminIcon';
 import { Head } from '../Head';
 import { Modal, useUI } from '../ui';
+import { compressImage } from '../compress';
 import { deleteMedia, updateMediaAlt, uploadMedia } from './actions';
-
-const MAX_SIDE = 2000;
-const QUALITY = 0.8;
-
-/**
- * Réduit l'image (2000 px au plus sur le grand côté) et la convertit en WebP dans le navigateur.
- * Les rares navigateurs qui ne savent pas produire du WebP donnent un JPEG.
- */
-async function compress(file: File): Promise<{ blob: Blob; width: number; height: number }> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const toBlob = (type: string, q: number) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
-  let blob = await toBlob('image/webp', QUALITY);
-  if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.85);
-  if (!blob) throw new Error('conversion impossible');
-  return { blob, width: canvas.width, height: canvas.height };
-}
 
 /* Écran Médiathèque (maquette : envoi, grille d'images, fenêtre de description). */
 export function MediaScreen({ media }: { media: AdminMedia[] }) {
@@ -54,7 +33,7 @@ export function MediaScreen({ media }: { media: AdminMedia[] }) {
     for (const [i, f] of images.entries()) {
       setBusy(`Envoi de l'image ${i + 1} sur ${images.length}...`);
       try {
-        const { blob, width, height } = await compress(f);
+        const { blob, width, height } = await compressImage(f);
         const form = new FormData();
         form.append('file', blob, f.name);
         form.append('name', f.name.replace(/\.[^.]+$/, ''));

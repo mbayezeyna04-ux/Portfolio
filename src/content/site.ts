@@ -98,6 +98,8 @@ export type Settings = {
   whatsapp: string;
   seoTitle: string;
   seoDescription: string;
+  /** Couleur d'accent choisie dans les Paramètres. */
+  accentColor: string;
 };
 
 /* ---------- Images ---------- */
@@ -314,6 +316,7 @@ const SETTINGS: Settings = {
   seoTitle: 'Seynabou Mbaye, Graphiste | Brand Identity Designer',
   seoDescription:
     'Seynabou Mbaye, graphiste à Dakar : identités visuelles, logos, packaging et social media. Découvrez mes projets et parlons du vôtre.',
+  accentColor: '#00638E',
 };
 
 /* ---------- Textes fixes des pages (restent dans le code) ---------- */

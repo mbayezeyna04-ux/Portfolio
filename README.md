@@ -37,8 +37,12 @@ Adresse : `/admin` (connexion obligatoire).
 
 - **Projets** : liste avec recherche et filtres, ordre par glisser-déposer (flèches sur téléphone), publication, mise en avant sur l'accueil (4 au maximum), duplication, corbeille (30 jours), catégories.
 - **Médiathèque** : envoi d'images par glisser-déposer, allégées et converties en WebP avant l'envoi, description de chaque image pour Google et les personnes malvoyantes.
+- **Tableau de bord** : nouveaux messages, chiffres clés, tâches du jour et retards, dernières modifications, projets mis en avant.
+- **Contenu du site** : textes de l'accueil (avec aperçu en direct), « Comment je travaille », questions fréquentes, À propos, photos.
+- **Agenda** : to do list privée, vues Semaine et Mois, ajout rapide, glisser une tâche d'un jour à l'autre. Jamais visible sur le site.
+- **Paramètres** : coordonnées, alertes, email de confirmation, couleur d'accent, référencement Google, mot de passe.
 - Chaque enregistrement met le site public à jour immédiatement.
-- Les autres écrans (tableau de bord, contenu, messages, agenda, paramètres) arrivent aux étapes suivantes.
+- Les Messages arrivent à l'étape 6 ; les Statistiques plus tard (V2).
 
 ## Brancher Supabase
 

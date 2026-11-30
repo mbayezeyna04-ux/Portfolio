@@ -10,9 +10,10 @@ import { SECTIONS } from '../sections';
 import { UIProvider, useUI } from './ui';
 
 type Photo = { path: string; width: number; height: number };
+type Badges = { messages: number; late: number };
 
 /* Coquille du dashboard : menu latéral, menu mobile, bascule de mode, voir le site, déconnexion. */
-export function Shell(props: { photo: Photo; accent: string; children: React.ReactNode }) {
+export function Shell(props: { photo: Photo; accent: string; badges: Badges; children: React.ReactNode }) {
   return (
     <UIProvider>
       <ShellInner {...props} />
@@ -20,7 +21,7 @@ export function Shell(props: { photo: Photo; accent: string; children: React.Rea
   );
 }
 
-function ShellInner({ photo, accent, children }: { photo: Photo; accent: string; children: React.ReactNode }) {
+function ShellInner({ photo, accent, badges, children }: { photo: Photo; accent: string; badges: Badges; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { leave } = useUI();
@@ -76,7 +77,17 @@ function ShellInner({ photo, accent, children }: { photo: Photo; accent: string;
             >
               <AdminIcon name={s.icon} />
               {s.label}
-              {s.v2 ? <span className="v2">V2</span> : null}
+              {s.slug === 'messages' && badges.messages ? (
+                <span className="n" title="Nouveaux messages">
+                  {badges.messages}
+                </span>
+              ) : s.slug === 'agenda' && badges.late ? (
+                <span className="n" title="Tâches en retard">
+                  {badges.late}
+                </span>
+              ) : s.v2 ? (
+                <span className="v2">V2</span>
+              ) : null}
             </Link>
           ))}
         </nav>

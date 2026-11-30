@@ -24,8 +24,12 @@ export default async function HomePage() {
           </h1>
           <p className="role fade" style={{ animationDelay: '.45s' }}>
             {home.roleParts[0]}
-            <i>|</i>
-            {home.roleParts[1]}
+            {home.roleParts[1] ? (
+              <>
+                <i>|</i>
+                {home.roleParts[1]}
+              </>
+            ) : null}
           </p>
           <p className="lead fade" style={{ animationDelay: '.6s' }}>
             {home.tagline}

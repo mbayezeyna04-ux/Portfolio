@@ -1,6 +1,7 @@
 'use server';
 
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/activity';
 import { revalidateSite } from '@/lib/revalidate';
 import { createSessionClient } from '@/lib/supabase/server';
 
@@ -41,6 +42,7 @@ export async function uploadMedia(form: FormData): Promise<Result<{ id: string }
     await sb.storage.from('media').remove([path]);
     return { ok: false, error: FAILED };
   }
+  await logActivity(sb, `Image « ${name} » ajoutée`);
   return { ok: true, id: data.id as string };
 }
 
@@ -48,8 +50,9 @@ export async function updateMediaAlt(id: string, alt: string): Promise<Result> {
   await requireAdmin();
   if (!UUID.test(id)) return { ok: false, error: 'Image introuvable.' };
   const sb = await createSessionClient();
-  const { error } = await sb.from('media').update({ alt: String(alt ?? '').trim().slice(0, 300) }).eq('id', id);
+  const { data, error } = await sb.from('media').update({ alt: String(alt ?? '').trim().slice(0, 300) }).eq('id', id).select('name').single();
   if (error) return { ok: false, error: FAILED };
+  await logActivity(sb, `Description de l'image « ${data.name} » enregistrée`);
   revalidateSite(); // le texte alternatif apparaît sur le site
   return { ok: true };
 }
@@ -64,7 +67,7 @@ export async function deleteMedia(id: string): Promise<Result> {
     sb.from('projects').select('id', { count: 'exact', head: true }).eq('cover_media_id', id),
     sb.from('project_images').select('project_id', { count: 'exact', head: true }).eq('media_id', id),
     sb.from('site_content').select('value').eq('key', 'photos').maybeSingle(),
-    sb.from('media').select('path').eq('id', id).maybeSingle(),
+    sb.from('media').select('path, name').eq('id', id).maybeSingle(),
   ]);
   if (cover.error || gallery.error || photos.error || row.error) return { ok: false, error: FAILED };
   const ph = (photos.data?.value ?? {}) as { home?: { mediaId?: string }; about?: { mediaId?: string } };
@@ -76,5 +79,6 @@ export async function deleteMedia(id: string): Promise<Result> {
   if (error) return { ok: false, error: FAILED };
   // Les images d'origine (public/images/...) restent dans le code ; les autres quittent le stockage.
   if (!row.data.path.startsWith('/')) await sb.storage.from('media').remove([row.data.path]);
+  await logActivity(sb, `Image « ${row.data.name} » supprimée`);
   return { ok: true };
 }
