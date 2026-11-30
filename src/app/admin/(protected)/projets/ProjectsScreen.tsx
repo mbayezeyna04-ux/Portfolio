@@ -8,7 +8,7 @@ import type { AdminCategory, AdminMedia, AdminProject } from '@/lib/admin-data';
 import { dateLabel } from '@/lib/format';
 import { AdminIcon } from '../../AdminIcon';
 import { Head } from '../Head';
-import { useUI } from '../ui';
+import { Modal, useUI } from '../ui';
 import {
   addCategory,
   deleteCategory,
@@ -33,6 +33,7 @@ const FEATURED_FULL = "4 projets maximum sur l'accueil : retire d'abord une éto
 export function ProjectsScreen(props: Props) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(props.tab);
+  const [exporting, setExporting] = useState(false);
   const live = props.projects.filter((p) => !p.deletedAt);
   const trash = props.projects.filter((p) => p.deletedAt).sort((a, b) => (b.deletedAt! > a.deletedAt! ? 1 : -1));
 
@@ -52,12 +53,43 @@ export function ProjectsScreen(props: Props) {
     <>
       <Head title="Projets" sub={sub}>
         {tab === 'liste' ? (
-          <Link className="btn p" href="/admin/projets/nouveau">
-            <AdminIcon name="plus" />
-            Ajouter un projet
-          </Link>
+          <>
+            <button className="btn" type="button" onClick={() => setExporting(true)}>
+              <AdminIcon name="down" />
+              Exporter
+            </button>
+            <Link className="btn p" href="/admin/projets/nouveau">
+              <AdminIcon name="plus" />
+              Ajouter un projet
+            </Link>
+          </>
         ) : null}
       </Head>
+      <Modal open={exporting} onClose={() => setExporting(false)}>
+        <div className="line" style={{ marginBottom: 6 }}>
+          <h2 style={{ margin: 0 }}>Exporter les projets</h2>
+          <button type="button" className="icb" aria-label="Fermer" onClick={() => setExporting(false)}>
+            <AdminIcon name="x" />
+          </button>
+        </div>
+        <p className="sub" style={{ margin: '0 0 16px', fontSize: 13 }}>
+          Tous tes projets, y compris les brouillons et la corbeille. Les images restent en ligne : le fichier contient leurs adresses.
+        </p>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <a className="btn p" href="/admin/projets/export?format=csv" download onClick={() => setExporting(false)} style={{ justifyContent: 'center' }}>
+            Tableur (Excel, Google Sheets)
+          </a>
+          <p className="sub" style={{ margin: '-4px 0 6px', fontSize: 12 }}>
+            Un projet par ligne : titre, statut, catégories, date, textes, liens. Pour relire ou partager la liste.
+          </p>
+          <a className="btn" href="/admin/projets/export?format=json" download onClick={() => setExporting(false)} style={{ justifyContent: 'center' }}>
+            Sauvegarde complète
+          </a>
+          <p className="sub" style={{ margin: '-4px 0 0', fontSize: 12 }}>
+            Toutes les données des projets et des catégories, à garder en lieu sûr (par exemple dans ton Google Drive).
+          </p>
+        </div>
+      </Modal>
       <div className="tabs" role="tablist">
         {(
           [

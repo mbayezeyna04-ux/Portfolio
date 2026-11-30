@@ -35,7 +35,7 @@ Un envoi qui ne modifie que des fichiers `.md` (comme ce README ou `prompts.md`)
 
 Adresse : `/admin` (connexion obligatoire).
 
-- **Projets** : liste avec recherche et filtres, ordre par glisser-déposer (flèches sur téléphone), publication, mise en avant sur l'accueil (4 au maximum), duplication, corbeille (30 jours), catégories.
+- **Projets** : liste avec recherche et filtres, ordre par glisser-déposer (flèches sur téléphone), publication, mise en avant sur l'accueil (4 au maximum), duplication, corbeille (30 jours), catégories, export (tableur ou sauvegarde complète, bouton « Exporter »).
 - **Médiathèque** : envoi d'images par glisser-déposer, allégées et converties en WebP avant l'envoi, description de chaque image pour Google et les personnes malvoyantes.
 - **Tableau de bord** : nouveaux messages, chiffres clés, tâches du jour et retards, dernières modifications, projets mis en avant.
 - **Contenu du site** : textes de l'accueil (avec aperçu en direct), « Comment je travaille », questions fréquentes, À propos, photos, mentions légales.
