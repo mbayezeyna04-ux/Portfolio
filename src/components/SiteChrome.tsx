@@ -1,6 +1,7 @@
 import { Cursor } from './Cursor';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { PageView } from './PageView';
 import { Reveal } from './Reveal';
 import { getSettings } from '@/lib/content';
 
@@ -29,6 +30,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <Footer socials={settings.socials.filter((s) => s.handle || s.url)} />
       <Reveal />
       <Cursor />
+      <PageView />
     </>
   );
 }

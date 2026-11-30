@@ -8,6 +8,6 @@ export const SECTIONS: { slug: string; href: string; label: string; icon: AdminI
   { slug: 'contenu', href: '/admin/contenu', label: 'Contenu du site', icon: 'layout' },
   { slug: 'messages', href: '/admin/messages', label: 'Messages', icon: 'mail' },
   { slug: 'agenda', href: '/admin/agenda', label: 'Agenda', icon: 'cal' },
-  { slug: 'stats', href: '/admin/stats', label: 'Statistiques', icon: 'chart', v2: true },
+  { slug: 'stats', href: '/admin/stats', label: 'Statistiques', icon: 'chart' },
   { slug: 'parametres', href: '/admin/parametres', label: 'Paramètres', icon: 'cog' },
 ];

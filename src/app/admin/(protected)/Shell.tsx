@@ -29,6 +29,12 @@ function ShellInner({ photo, accent, badges, children }: { photo: Photo; accent:
   const [dark, setDark] = useState(true);
 
   useEffect(() => setDark(document.documentElement.dataset.mode !== 'light'), []);
+  // Tes propres visites du site, depuis ce navigateur, ne comptent pas dans les statistiques.
+  useEffect(() => {
+    try {
+      localStorage.setItem('sm-no-stats', '1');
+    } catch {}
+  }, []);
   // Couleur d'accent des Paramètres, aussi pour les toasts et les fenêtres.
   useEffect(() => {
     document.documentElement.style.setProperty('--blue', accent);

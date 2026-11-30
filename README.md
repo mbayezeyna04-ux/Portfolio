@@ -42,7 +42,8 @@ Adresse : `/admin` (connexion obligatoire).
 - **Agenda** : to do list privée, vues Semaine et Mois, ajout rapide, glisser une tâche d'un jour à l'autre. Jamais visible sur le site.
 - **Paramètres** : coordonnées, alertes, email de confirmation, couleur d'accent, référencement Google, mot de passe.
 - Chaque enregistrement met le site public à jour immédiatement.
-- Les Messages arrivent à l'étape 6 ; les Statistiques plus tard (V2).
+- **Messages** : demandes du formulaire de contact, recherche, statuts, notes internes.
+- **Statistiques** : pages vues, projets les plus vus, messages reçus sur 30 jours. Comptées sans cookie ni adresse IP (empreinte qui change chaque jour), robots et visites de Seynabou exclus.
 
 ## Brancher Supabase
 
