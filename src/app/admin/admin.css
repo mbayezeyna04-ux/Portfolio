@@ -158,3 +158,18 @@ aside a .soon{margin-left:auto;font-size:11px;color:var(--mute)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 aside .navbtn{display:flex;align-items:center;gap:11px;padding:10px;border-radius:9px;color:var(--soft);font-size:14px;background:none;border:0;width:100%;cursor:pointer;text-align:left}
 aside .navbtn:hover{background:var(--s2)}
+/* La couleur d'accent des Paramètres est posée sur .app : ses variantes sont recalculées ici. */
+.app{--blue2:color-mix(in srgb,var(--blue) 24%,transparent);--acct:color-mix(in srgb,var(--blue) 28%,#fff)}
+html[data-mode=light] .app{--blue2:color-mix(in srgb,var(--blue) 12%,transparent);--acct:var(--blue)}
+/* Corbeille, sélecteurs d'images, formulaire de projet */
+.row.trow{grid-template-columns:64px minmax(0,1fr) auto}
+@media(max-width:600px){.row.trow{grid-template-columns:52px minmax(0,1fr)}.row.trow .acts{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start;gap:8px}}
+.row img{display:block}
+.pick button{background:none;border:0;padding:0;cursor:pointer;border-radius:9px}
+.pick button img{display:block}
+.pick button:focus-visible img{outline:2px solid var(--blue);outline-offset:2px}
+.gl figure img{display:block}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.empty a{color:var(--acct)}
+.preview img,.med img,.pp img{height:auto}
+@media(max-width:600px){.row img,.row .thumb{width:52px!important;height:36px!important}}

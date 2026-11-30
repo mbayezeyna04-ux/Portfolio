@@ -2,6 +2,9 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  # Pas de nouvelle mise en ligne (ni de crédits dépensés) quand un envoi
+  # ne modifie que des fichiers .md ou le dossier reference/.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)*.md' ':(exclude)reference/'"
 
 [build.environment]
   NODE_VERSION = "22"

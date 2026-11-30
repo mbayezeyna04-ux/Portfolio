@@ -14,6 +14,7 @@ import {
   type Settings,
   type SiteData,
 } from '@/content/site';
+import { dateLabel } from './format';
 import { storagePublicUrl } from './supabase/env';
 import { createPublicClient } from './supabase/server';
 
@@ -22,8 +23,6 @@ import { createPublicClient } from './supabase/server';
  * Si Supabase n'est pas configuré ou ne répond pas, le contenu de secours
  * (src/content/site.ts) est affiché : le site et le build ne cassent jamais.
  */
-
-const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
 type MediaRow = { id: string; path: string; alt: string; width: number | null; height: number | null };
 type ProjectRow = {
@@ -51,13 +50,6 @@ const toMedia = (m: MediaRow, alt?: string): Media => ({
   width: m.width ?? 1600,
   height: m.height ?? 1000,
 });
-
-const dateLabel = (p: ProjectRow) => {
-  if (!p.year) return '';
-  if (p.month) return `${MONTHS[p.month - 1]} ${p.year}`;
-  if (p.year_end && p.year_end !== p.year) return `${p.year} · ${p.year_end}`;
-  return String(p.year);
-};
 
 const toProject = (p: ProjectRow): Project | null => {
   if (!p.cover) return null;

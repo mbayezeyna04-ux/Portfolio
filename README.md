@@ -29,6 +29,17 @@ Chaque envoi sur la branche `main` de GitHub déclenche deux choses automatiquem
 
 Une fois en ligne, le site se met à jour tout seul après chaque enregistrement dans le dashboard, sans redéploiement.
 
+Un envoi qui ne modifie que des fichiers `.md` (comme ce README ou `prompts.md`) ou le dossier `reference/` ne relance pas de mise en ligne Netlify : il ne coûte aucun crédit.
+
+## Le dashboard
+
+Adresse : `/admin` (connexion obligatoire).
+
+- **Projets** : liste avec recherche et filtres, ordre par glisser-déposer (flèches sur téléphone), publication, mise en avant sur l'accueil (4 au maximum), duplication, corbeille (30 jours), catégories.
+- **Médiathèque** : envoi d'images par glisser-déposer, allégées et converties en WebP avant l'envoi, description de chaque image pour Google et les personnes malvoyantes.
+- Chaque enregistrement met le site public à jour immédiatement.
+- Les autres écrans (tableau de bord, contenu, messages, agenda, paramètres) arrivent aux étapes suivantes.
+
 ## Brancher Supabase
 
 Cette partie se fait une seule fois. Suis les étapes dans l'ordre.

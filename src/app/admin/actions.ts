@@ -34,6 +34,11 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
     await sb.auth.signOut();
     return { error: "Ce compte n'a pas accès au dashboard." };
   }
+  // Vide la corbeille des projets de plus de 30 jours (en plus de la tâche planifiée de Supabase).
+  await sb.rpc('purge_trash').then(
+    () => undefined,
+    () => undefined,
+  );
   redirect('/admin');
 }
 
