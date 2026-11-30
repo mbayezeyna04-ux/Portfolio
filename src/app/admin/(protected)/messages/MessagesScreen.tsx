@@ -18,6 +18,12 @@ const FILTERS: [Filter, string][] = [
   ['archive', 'Archivés'],
 ];
 
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 const when = (iso: string) => {
   const d = new Date(iso);
   const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -34,15 +40,27 @@ export function MessagesScreen({ messages, notifyEnabled, initialId }: { message
   const { toast, confirm } = useUI();
   const [list, setList] = useState(messages);
   const [filter, setFilter] = useState<Filter>('boite');
+  const [q, setQ] = useState('');
   const [current, setCurrent] = useState<string | null>(initialId && messages.some((m) => m.id === initialId) ? initialId : null);
   const [notes, setNotes] = useState('');
   const detail = useRef<HTMLDivElement>(null);
 
   useEffect(() => setList(messages), [messages]);
 
-  const shown = list.filter((m) => (filter === 'boite' ? m.status !== 'archive' : m.status === filter));
-  const count = (f: Filter) => list.filter((m) => (f === 'boite' ? m.status !== 'archive' : m.status === f)).length;
-  const m = list.find((x) => x.id === current) ?? shown[0] ?? null;
+  // Recherche : tous les mots tapés, sans tenir compte des accents ni des majuscules.
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const matches = (x: AdminMessage) => {
+    if (!words.length) return true;
+    const hay = norm([x.name, x.email, x.phone, x.projectType, x.body, x.notes].join(' '));
+    return words.every((w) => hay.includes(w));
+  };
+  const inFilter = (x: AdminMessage, f: Filter) => (f === 'boite' ? x.status !== 'archive' : x.status === f);
+  const shown = list.filter((x) => inFilter(x, filter) && matches(x));
+  const count = (f: Filter) => list.filter((x) => inFilter(x, f) && matches(x)).length;
+  // Pendant une recherche, aucun message n'est ouvert automatiquement (il passerait en « Lu » sans avoir été lu).
+  const m = words.length
+    ? (shown.find((x) => x.id === current) ?? null)
+    : (list.find((x) => x.id === current) ?? shown[0] ?? null);
 
   const patch = (id: string, change: Partial<AdminMessage>) => setList((l) => l.map((x) => (x.id === id ? { ...x, ...change } : x)));
 
@@ -122,6 +140,20 @@ export function MessagesScreen({ messages, notifyEnabled, initialId }: { message
         ))}
       </div>
 
+      {list.length ? (
+        <div className="tb">
+          <input
+            type="search"
+            placeholder="Rechercher un nom, un email, un mot..."
+            aria-label="Rechercher dans les messages"
+            value={q}
+            maxLength={100}
+            onChange={(e) => setQ(e.target.value)}
+            style={{ maxWidth: 360 }}
+          />
+        </div>
+      ) : null}
+
       {list.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', color: 'var(--mute)' }}>
           Aucun message pour l&apos;instant. Les demandes envoyées depuis la page Contact de ton site arriveront ici.
@@ -151,7 +183,9 @@ export function MessagesScreen({ messages, notifyEnabled, initialId }: { message
                 </div>
               ))
             ) : (
-              <p style={{ padding: 20, margin: 0, color: 'var(--mute)', fontSize: 14 }}>Aucun message dans ce filtre.</p>
+              <p style={{ padding: 20, margin: 0, color: 'var(--mute)', fontSize: 14 }}>
+                {words.length ? 'Aucun message ne correspond à ta recherche.' : 'Aucun message dans ce filtre.'}
+              </p>
             )}
           </div>
 
@@ -199,6 +233,10 @@ export function MessagesScreen({ messages, notifyEnabled, initialId }: { message
               <button type="button" className="btn sm" onClick={saveNotes} disabled={notes === m.notes}>
                 Enregistrer la note
               </button>
+            </div>
+          ) : shown.length ? (
+            <div className="card" style={{ alignSelf: 'start', color: 'var(--mute)', textAlign: 'center' }}>
+              Clique sur un message pour le lire.
             </div>
           ) : null}
         </div>
