@@ -325,3 +325,41 @@ export async function loadDashboardExtras() {
     log: (log.data ?? []).map((x) => ({ text: x.text as string, at: x.created_at as string })),
   };
 }
+
+/* ---------- Étape 6 : messages ---------- */
+
+export type MessageStatus = 'nouveau' | 'lu' | 'repondu' | 'archive';
+export type AdminMessage = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  projectType: string;
+  body: string;
+  status: MessageStatus;
+  notes: string;
+  createdAt: string;
+};
+
+export async function loadMessages(): Promise<{ messages: AdminMessage[]; notifyEnabled: boolean }> {
+  const sb = await createSessionClient();
+  const [m, s] = await Promise.all([
+    sb.from('messages').select('id, name, email, phone, project_type, body, status, notes, created_at').order('created_at', { ascending: false }).limit(1000),
+    sb.from('settings').select('notify_enabled').maybeSingle(),
+  ]);
+  if (m.error) throw new Error(m.error.message);
+  return {
+    messages: (m.data ?? []).map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      email: r.email as string,
+      phone: r.phone as string,
+      projectType: r.project_type as string,
+      body: r.body as string,
+      status: r.status as MessageStatus,
+      notes: r.notes as string,
+      createdAt: r.created_at as string,
+    })),
+    notifyEnabled: s.data?.notify_enabled ?? true,
+  };
+}

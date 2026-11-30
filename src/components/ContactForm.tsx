@@ -1,12 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Roll } from './Roll';
 
 type Field = 'fn' | 'fe' | 'fk' | 'fm';
 
-/* Formulaire de contact. Pour l'instant (étape 1), un envoi valide affiche le même message que la maquette. */
+/*
+ * Formulaire de contact : vérification dans le navigateur, puis envoi à la route serveur /api/contact,
+ * qui enregistre le message dans le dashboard et envoie les emails.
+ */
+const FIELDS: Record<string, Field> = { name: 'fn', email: 'fe', projectType: 'fk', message: 'fm' };
 export function ContactForm({
   projectTypes,
   successTitle,
@@ -20,6 +24,10 @@ export function ContactForm({
   const [bad, setBad] = useState<Field | null>(null);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [trap, setTrap] = useState('');
+  // Heure d'affichage du formulaire : un envoi en moins de 2 secondes vient d'un robot.
+  const shownAt = useRef(Date.now());
 
   const change = (id: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [id]: e.target.value }));
@@ -29,8 +37,9 @@ export function ContactForm({
     }
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending || sent) return;
     let m = '';
     let b: Field | null = null;
     if (!values.fn.trim()) [m, b] = ['Indiquez votre nom.', 'fn'];
@@ -39,8 +48,37 @@ export function ContactForm({
     else if (values.fm.trim().length < 10) [m, b] = ['Décrivez votre projet en quelques mots.', 'fm'];
     setBad(b);
     setError(m);
-    if (!m) setSent(true);
-    else document.getElementById(b as string)?.focus();
+    if (m) return document.getElementById(b as string)?.focus();
+
+    setSending(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: values.fn.trim(),
+          email: values.fe.trim(),
+          phone: values.ft.trim(),
+          projectType: values.fk,
+          message: values.fm.trim(),
+          website: trap,
+          elapsed: Date.now() - shownAt.current,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string };
+      if (res.ok && data.ok) {
+        setSent(true);
+      } else {
+        const f = data.field ? FIELDS[data.field] : undefined;
+        setBad(f ?? null);
+        setError(data.error || "L'envoi n'a pas pu se faire pour le moment. Réessayez dans un instant.");
+        if (f) document.getElementById(f)?.focus();
+      }
+    } catch {
+      setError("L'envoi n'a pas pu se faire. Vérifiez votre connexion, puis réessayez.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const cls = (id: Field) => (bad === id ? 'bad' : undefined);
@@ -95,7 +133,12 @@ export function ContactForm({
       <p className="err" id="ferr" role="alert">
         {error}
       </p>
-      <button className="btn pri send" type="submit" disabled={sent}>
+      {/* Champ piège : invisible pour les visiteurs, rempli par les robots. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor="fw">Ne pas remplir ce champ</label>
+        <input id="fw" name="website" type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+      </div>
+      <button className="btn pri send" type="submit" disabled={sent || sending} aria-busy={sending}>
         <Roll>Envoyer le message</Roll>
       </button>
       <div className="ok" id="fok" hidden={!sent} role="status">

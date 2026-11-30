@@ -100,7 +100,7 @@ Dans Netlify, ouvre ton projet, puis **Project configuration**, puis **Environme
 
 Avec l'ancienne clé « anon », nomme la variable `NEXT_PUBLIC_SUPABASE_ANON_KEY` à la place de `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-**Ne copie pas la clé secrète** (`sb_secret_...` ou `service_role`) pour l'instant : le site n'en a pas besoin. Elle servira à l'étape 6, sous le nom `SUPABASE_SECRET_KEY`, avec l'option **Contains secret values** cochée. Ne la donne jamais à personne, ni à Claude Code, et ne la mets jamais sur GitHub.
+**La clé secrète** (`sb_secret_...`, ou l'ancienne `service_role`) est nécessaire au formulaire de contact. Ajoute-la sous le nom `SUPABASE_SECRET_KEY`, avec l'option **Contains secret values** cochée. Ne la donne jamais à personne, ni à Claude Code, et ne la mets jamais sur GitHub.
 
 ### 6. Relancer le déploiement Netlify
 
@@ -115,6 +115,44 @@ Les variables ne sont prises en compte qu'au prochain déploiement.
 - Le site public est identique à avant.
 - Sur `https://seynaboumbaye.netlify.app/admin/connexion`, tu peux te connecter avec ton email et ton mot de passe. Tu arrives sur le tableau de bord provisoire.
 - Le bouton **Se déconnecter** te ramène à la page de connexion.
+
+## Formulaire de contact et emails (Resend)
+
+Quand quelqu'un envoie le formulaire de la page Contact :
+1. le message est enregistré et apparaît dans **Messages** du dashboard (statut Nouveau) ;
+2. tu reçois une alerte par email, si elle est activée dans **Paramètres** ;
+3. la personne reçoit un email de confirmation, si l'option est activée et qu'un domaine est vérifié dans Resend.
+
+Si un email ne part pas, le message reste enregistré et le visiteur voit quand même la confirmation.
+Le formulaire est protégé contre les robots (champ invisible) et limite les envois répétés (3 en 10 minutes, 10 par jour depuis une même connexion).
+
+### Ce qui fonctionne avec ou sans nom de domaine
+
+| | Sans domaine | Avec un domaine vérifié |
+|---|---|---|
+| Messages enregistrés dans le dashboard | Oui | Oui |
+| Alerte à Seynabou | Oui, seulement vers l'email du compte Resend | Oui, vers n'importe quel email |
+| Confirmation au client | Non (désactivée automatiquement) | Oui |
+
+Sans domaine, mets dans **Paramètres**, « Email qui reçoit les alertes », l'email avec lequel tu as créé ton compte Resend.
+
+### Variables à ajouter dans Netlify (Project configuration, puis Environment variables)
+
+| Nom | Valeur | Secrète ? |
+|---|---|---|
+| `SUPABASE_SECRET_KEY` | Secret key de Supabase (Project Settings, puis API Keys) | Oui, cocher **Contains secret values** |
+| `RESEND_API_KEY` | Clé Resend (API Keys, puis Create API key) | Oui, cocher **Contains secret values** |
+| `EMAIL_FROM` | Seulement avec un domaine vérifié, par exemple `Seynabou Mbaye <contact@seynaboumbaye.com>` | Non |
+
+Relance ensuite la mise en ligne (Deploys, puis Trigger deploy, sans cache).
+
+### Vérifier un domaine dans Resend
+
+1. Dans Resend, va dans **Domains**, puis **Add domain**. Écris ton domaine (par exemple `seynaboumbaye.com`) et choisis la région la plus proche (Europe).
+2. Resend affiche quelques lignes « DNS » à recopier (de type TXT et MX). Garde cette page ouverte.
+3. Ouvre le site où tu as acheté ton domaine (ou Netlify, dans **Domain management**, puis **DNS**, si ton domaine est géré par Netlify) et ajoute chaque ligne, exactement comme Resend l'indique : type, nom et valeur.
+4. Reviens dans Resend et clique sur **Verify**. La vérification peut prendre de quelques minutes à quelques heures.
+5. Quand le domaine est marqué **Verified**, ajoute `EMAIL_FROM` dans Netlify (voir le tableau ci-dessus) et relance la mise en ligne.
 
 ## Ce qui tourne tout seul
 

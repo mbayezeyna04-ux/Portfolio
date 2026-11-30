@@ -176,3 +176,4 @@ html[data-mode=light] .app{--blue2:color-mix(in srgb,var(--blue) 12%,transparent
 .mini img,.slot img{height:auto}
 .slot img{height:170px}
 .day h3{flex-wrap:wrap;row-gap:4px}
+.tabs button{flex:none}

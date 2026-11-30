@@ -349,9 +349,8 @@ export const PAGES = {
     projectTypes: ['Identité visuelle', 'Logo', 'Packaging', 'Social Media', 'Autre'],
     whatsappLabel: 'Vous préférez WhatsApp ?',
     exampleNote: "Coordonnées d'exemple, à remplacer par les tiennes.",
-    successTitle: 'Message prêt à partir',
-    successText:
-      'Aperçu : sur le vrai site, ce message arriverait directement dans le dashboard de Seynabou, avec une alerte par email.',
+    successTitle: 'Message envoyé',
+    successText: 'Merci, votre message est bien arrivé. Je vous réponds rapidement.',
   },
   legal: {
     title: 'Mentions légales',
