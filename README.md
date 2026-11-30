@@ -109,3 +109,5 @@ Les variables ne sont prises en compte qu'au prochain déploiement.
 ## Règles pour la base
 
 Ne jamais modifier une migration déjà envoyée sur `main` : tout changement de base passe par un nouveau fichier dans `supabase/migrations/`.
+
+_Dernière mise à jour : 30 novembre 2026._
