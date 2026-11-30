@@ -1,0 +1,7 @@
+# Netlify détecte Next.js et installe automatiquement son adaptateur.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
