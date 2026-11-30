@@ -25,7 +25,7 @@ const MODE_SCRIPT = `try{const m=localStorage.getItem('mode');document.documentE
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={urbanist.variable} data-mode="dark" suppressHydrationWarning>
+    <html lang="fr" className={urbanist.variable} data-mode="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>

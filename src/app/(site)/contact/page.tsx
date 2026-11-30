@@ -3,7 +3,7 @@ import { ContactForm } from '@/components/ContactForm';
 import { SocialLink } from '@/components/Footer';
 import { Icon } from '@/components/Icon';
 import { Roll, Words } from '@/components/Roll';
-import { PAGES } from '@/content/site';
+import { FALLBACK, PAGES } from '@/content/site';
 import { getFaq, getSettings } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ export default async function ContactPage() {
               </b>
             </div>
           </a>
-          {settings.socials.map((s) => (
+          {settings.socials.filter((s) => s.handle).map((s) => (
             <SocialLink key={s.name} social={s}>
               <span className="ci">
                 <Icon name={s.icon} />
@@ -51,10 +51,13 @@ export default async function ContactPage() {
               </div>
             </SocialLink>
           ))}
-          <p className="wa">
-            {t.whatsappLabel} <b>{settings.whatsapp}</b>
-          </p>
-          <p className="note">{t.exampleNote}</p>
+          {settings.whatsapp ? (
+            <p className="wa">
+              {t.whatsappLabel} <b>{settings.whatsapp}</b>
+            </p>
+          ) : null}
+          {/* Mention affichée tant que les coordonnées d'exemple n'ont pas été remplacées dans les Paramètres. */}
+          {settings.whatsapp === FALLBACK.settings.whatsapp ? <p className="note">{t.exampleNote}</p> : null}
           <div className="faq rv">
             <p className="lbl">{faq.title}</p>
             {faq.items.map((q) => (

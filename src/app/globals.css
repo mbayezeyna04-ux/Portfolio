@@ -225,3 +225,5 @@ html.cur-on,html.cur-on *{cursor:none}html.cur-on input,html.cur-on textarea{cur
  .ab .ph{min-height:0;aspect-ratio:4/5;max-height:560px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.anim .w>span,.anim .fade,.anim .pic img{opacity:1;transform:none}.beam{color:var(--ink);background:none}.track{overflow-x:auto}.scard{transform:none!important;filter:none!important}.wd span{color:var(--ink)}}
+/* Accessibilité : sur ordinateur, le bouton menu invisible (barre déployée) sort de l'ordre du clavier. */
+@media(min-width:861px){.pill:not(.cl) .burger{visibility:hidden}}

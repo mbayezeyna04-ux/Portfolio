@@ -154,6 +154,16 @@ Relance ensuite la mise en ligne (Deploys, puis Trigger deploy, sans cache).
 4. Reviens dans Resend et clique sur **Verify**. La vérification peut prendre de quelques minutes à quelques heures.
 5. Quand le domaine est marqué **Verified**, ajoute `EMAIL_FROM` dans Netlify (voir le tableau ci-dessus) et relance la mise en ligne.
 
+## Relier un nom de domaine (quand tu l'auras acheté)
+
+1. **Netlify** : ouvre ton projet, puis **Domain management**, puis **Add a domain**. Écris ton domaine (par exemple `seynaboumbaye.com`), puis **Verify** et **Add domain**.
+2. Netlify propose deux façons de le relier. La plus simple : **Set up Netlify DNS**. Netlify affiche alors 4 adresses de serveurs (« name servers ») à recopier sur le site où tu as acheté le domaine, à la place des siennes. Le changement peut prendre jusqu'à 24 heures.
+3. Le certificat de sécurité (le cadenas HTTPS) s'active ensuite tout seul. Vérifie dans **Domain management**, puis **HTTPS**.
+4. **Netlify** (Project configuration, puis Environment variables) : remplace la valeur de `NEXT_PUBLIC_SITE_URL` par `https://seynaboumbaye.com` (ton domaine, sans barre à la fin).
+5. **Supabase** (Authentication, puis URL Configuration) : mets la même adresse dans **Site URL**, et ajoute `https://seynaboumbaye.com/admin/auth/callback` dans **Redirect URLs**.
+6. **Resend** : vérifie le domaine (voir plus haut), puis ajoute `EMAIL_FROM` dans Netlify.
+7. Relance la mise en ligne (Deploys, puis Trigger deploy, sans cache).
+
 ## Ce qui tourne tout seul
 
 - **Corbeille** : chaque nuit, Supabase supprime définitivement les projets restés plus de 30 jours dans la corbeille (tâche `portfolio-vider-corbeille`, visible dans **Integrations**, puis **Cron**).

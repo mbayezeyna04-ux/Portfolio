@@ -26,7 +26,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <AccentStyle color={settings.accentColor} />
       <Header />
       <main id="app">{children}</main>
-      <Footer socials={settings.socials} />
+      <Footer socials={settings.socials.filter((s) => s.handle || s.url)} />
       <Reveal />
       <Cursor />
     </>
