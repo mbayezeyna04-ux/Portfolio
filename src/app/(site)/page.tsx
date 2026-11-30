@@ -6,7 +6,7 @@ import { BeltCard } from '@/components/ProjectCard';
 import { ProcessStack } from '@/components/ProcessStack';
 import { Ribbon } from '@/components/Ribbon';
 import { Roll, Words } from '@/components/Roll';
-import { getFeaturedProjects, getHome, getPhotos, getProcess } from '@/content/site';
+import { getFeaturedProjects, getHome, getPhotos, getProcess } from '@/lib/content';
 
 export const metadata = { alternates: { canonical: '/' } };
 

@@ -1,12 +1,13 @@
 /*
- * Contenu du site public.
+ * Contenu du site public : types, textes fixes et contenu de secours.
  *
- * Toutes les pages lisent leurs données à travers les fonctions `get...()`
- * en bas de ce fichier. À l'étape 3, il suffira de remplacer le corps de
- * ces fonctions par des lectures Supabase : les pages ne changeront pas.
+ * Le contenu modifiable (projets, textes, photos, réglages) est lu dans
+ * Supabase par src/lib/content.ts. Ce fichier sert de solution de secours
+ * quand Supabase n'est pas configuré ou ne répond pas : le site affiche
+ * alors exactement ce contenu, et le build ne peut pas échouer pour cette raison.
  *
- * Les clés suivent les tables prévues (projects, categories, media,
- * site_content, settings) pour faciliter la reprise des données.
+ * Il a servi à remplir la base (migration 20261130120200_contenu.sql).
+ * Modifier ce fichier ne change plus la base : le contenu se gère dans le dashboard.
  */
 
 /* ---------- Types ---------- */
@@ -378,48 +379,22 @@ export const PAGES = {
   startProject: 'Démarrer un projet',
 };
 
-/* ---------- Lectures (à remplacer par Supabase à l'étape 3) ---------- */
+/* ---------- Contenu de secours ---------- */
 
-/** Projets publiés, dans l'ordre d'affichage. */
-export async function getProjects(): Promise<Project[]> {
-  return PROJECTS.filter((p) => p.published);
-}
+/**
+ * Contenu utilisé quand Supabase n'est pas configuré ou ne répond pas.
+ * Les pages ne lisent jamais ce fichier directement : elles passent par
+ * src/lib/content.ts, qui lit Supabase et se replie sur ce contenu.
+ */
+export const FALLBACK = {
+  projects: PROJECTS,
+  categories: CATEGORIES,
+  home: HOME,
+  process: PROCESS,
+  faq: FAQ,
+  about: ABOUT,
+  photos: PHOTOS,
+  settings: SETTINGS,
+};
 
-export async function getProject(slug: string): Promise<Project | null> {
-  return PROJECTS.find((p) => p.published && p.slug === slug) ?? null;
-}
-
-/** Projets du bandeau « Projets phares ». Sans projet mis en avant, tous les projets défilent (comme la maquette). */
-export async function getFeaturedProjects(): Promise<Project[]> {
-  const all = await getProjects();
-  const featured = all.filter((p) => p.featured);
-  return featured.length ? featured : all;
-}
-
-/** Catégories qui ont au moins un projet publié, dans l'ordre. */
-export async function getVisibleCategories(): Promise<string[]> {
-  const projects = await getProjects();
-  return [...CATEGORIES]
-    .sort((a, b) => a.position - b.position)
-    .map((c) => c.name)
-    .filter((name) => projects.some((p) => p.categories.includes(name)));
-}
-
-export async function getHome(): Promise<HomeContent> {
-  return HOME;
-}
-export async function getProcess(): Promise<ProcessContent> {
-  return PROCESS;
-}
-export async function getFaq(): Promise<FaqContent> {
-  return FAQ;
-}
-export async function getAbout(): Promise<AboutContent> {
-  return ABOUT;
-}
-export async function getPhotos(): Promise<PhotosContent> {
-  return PHOTOS;
-}
-export async function getSettings(): Promise<Settings> {
-  return SETTINGS;
-}
+export type SiteData = typeof FALLBACK;

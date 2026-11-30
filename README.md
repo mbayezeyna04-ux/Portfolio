@@ -1,6 +1,6 @@
 # Portfolio de Seynabou Mbaye
 
-Site de Seynabou Mbaye, Graphiste | Brand Identity Designer. Next.js (App Router, TypeScript), hébergé sur Netlify.
+Site de Seynabou Mbaye, Graphiste | Brand Identity Designer. Next.js (App Router, TypeScript), hébergé sur Netlify, avec Supabase pour la base de données, la connexion au dashboard et le stockage des images.
 
 ## Lancer en local
 
@@ -12,15 +12,100 @@ npm run dev
 ```
 
 Le site s'ouvre sur http://localhost:3000. Pour tester la version finale : `npm run build` puis `npm start`.
+Sans fichier `.env.local`, le site affiche le contenu de secours (voir plus bas). Pour lire la vraie base, copie `.env.example` en `.env.local` et remplis-le.
 
-## Modifier le contenu
+## Où se trouve le contenu
 
-Pour l'instant, tous les textes, projets, catégories, la FAQ et les coordonnées sont dans un seul fichier : `src/content/site.ts`.
-Les images sont dans `public/images/`. À l'étape 3, ce contenu passera dans Supabase et se modifiera depuis le dashboard.
-
-Les maquettes validées sont dans `reference/` : elles ne doivent jamais être modifiées.
+- Le contenu (projets, textes, photos, coordonnées) est dans Supabase et se modifiera depuis le dashboard (`/admin`).
+- `src/content/site.ts` est le **contenu de secours** : il s'affiche si Supabase n'est pas configuré ou ne répond pas. Le site ne tombe donc jamais en panne à cause de la base.
+- Les images d'origine sont dans `public/images/`. Les nouvelles images envoyées depuis le dashboard iront dans le stockage Supabase (bucket `media`).
+- Les maquettes validées sont dans `reference/` : elles ne doivent jamais être modifiées.
 
 ## Déployer
 
-Chaque envoi sur la branche `main` de GitHub déclenche un déploiement automatique sur Netlify (réglages dans `netlify.toml`).
-La variable `NEXT_PUBLIC_SITE_URL` (voir `.env.example`) indique l'adresse finale du site, à renseigner dans Netlify : Project configuration, puis Environment variables.
+Chaque envoi sur la branche `main` de GitHub déclenche deux choses automatiquement :
+- Netlify reconstruit et met en ligne le site (réglages dans `netlify.toml`) ;
+- Supabase applique à la base les nouveaux fichiers de `supabase/migrations/`.
+
+Une fois en ligne, le site se met à jour tout seul après chaque enregistrement dans le dashboard, sans redéploiement.
+
+## Brancher Supabase
+
+Cette partie se fait une seule fois. Suis les étapes dans l'ordre.
+
+### 1. Vérifier que la base a bien été créée
+
+Les migrations sont appliquées automatiquement quelques minutes après l'envoi sur `main`.
+
+1. Ouvre ton projet sur supabase.com.
+2. Va dans **Database**, puis **Migrations**. Tu dois voir trois lignes : `schema`, `administratrices` et `contenu`.
+3. Va dans **Table Editor** : tu dois voir les tables `projects`, `categories`, `media`, `site_content`, `settings`, `messages`, `tasks`, `admins` et `admin_allowlist`. La table `projects` contient 14 projets.
+4. Si rien n'apparaît, ouvre **Integrations**, puis **GitHub** (ou la page **Branches**) : le journal du dernier déploiement indique l'erreur. Copie-la et donne-la à Claude Code.
+
+### 2. Fermer les inscriptions publiques
+
+Personne ne doit pouvoir se créer un compte tout seul.
+
+1. Va dans **Authentication**, puis **Sign In / Providers**.
+2. Désactive **Allow new users to sign up**, puis enregistre (**Save changes**).
+3. Laisse le fournisseur **Email** activé : c'est lui qui permet ta connexion.
+
+### 3. Créer ton compte administratrice
+
+1. Va dans **Authentication**, puis **Users**, puis **Add user**, puis **Create new user**.
+2. Email : `mbayezeyna04@gmail.com` (c'est le seul email autorisé à gérer le site).
+3. Mot de passe : au moins 10 caractères, avec des lettres, des chiffres et des symboles. Note-le dans un gestionnaire de mots de passe.
+4. Coche **Auto Confirm User**, puis clique sur **Create user**.
+
+Le compte devient administratrice automatiquement. Pour le vérifier, ouvre la table `admins` dans **Table Editor** : elle doit contenir une ligne.
+
+### 4. Régler l'adresse du site dans Supabase
+
+Elle sert au lien « Mot de passe oublié ».
+
+1. Va dans **Authentication**, puis **URL Configuration**.
+2. **Site URL** : `https://seynaboumbaye.netlify.app`, puis **Save changes**.
+3. **Redirect URLs**, puis **Add URL** : `https://seynaboumbaye.netlify.app/admin/auth/callback`, puis enregistre.
+
+Si un jour tu achètes un nom de domaine, il faudra refaire ces deux réglages avec la nouvelle adresse.
+
+### 5. Copier les valeurs de Supabase vers Netlify
+
+Dans Supabase, va dans **Project Settings** :
+- **Data API** (ou le bouton **Connect** en haut de l'écran) : copie l'adresse **Project URL**, du type `https://xxxx.supabase.co` ;
+- **API Keys** : copie la clé **Publishable key** (elle commence par `sb_publishable_`). Si ton projet n'affiche que les anciennes clés, copie la clé **anon public**.
+
+Dans Netlify, ouvre ton projet, puis **Project configuration**, puis **Environment variables**, puis **Add a variable** pour chacune :
+
+| Nom de la variable (à recopier exactement) | Valeur | Secrète ? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL | Non |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) | Non, elle est faite pour être publique |
+| `NEXT_PUBLIC_SITE_URL` | `https://seynaboumbaye.netlify.app` | Non |
+
+Avec l'ancienne clé « anon », nomme la variable `NEXT_PUBLIC_SUPABASE_ANON_KEY` à la place de `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+**Ne copie pas la clé secrète** (`sb_secret_...` ou `service_role`) pour l'instant : le site n'en a pas besoin. Elle servira à l'étape 6, sous le nom `SUPABASE_SECRET_KEY`, avec l'option **Contains secret values** cochée. Ne la donne jamais à personne, ni à Claude Code, et ne la mets jamais sur GitHub.
+
+### 6. Relancer le déploiement Netlify
+
+Les variables ne sont prises en compte qu'au prochain déploiement.
+
+1. Dans Netlify, va dans **Deploys**.
+2. Clique sur **Trigger deploy**, puis **Deploy project without cache** (ou **Clear cache and deploy site**).
+3. Attends que le déploiement soit vert (**Published**).
+
+### 7. Vérifier
+
+- Le site public est identique à avant.
+- Sur `https://seynaboumbaye.netlify.app/admin/connexion`, tu peux te connecter avec ton email et ton mot de passe. Tu arrives sur le tableau de bord provisoire.
+- Le bouton **Se déconnecter** te ramène à la page de connexion.
+
+## Ce qui tourne tout seul
+
+- **Corbeille** : chaque nuit, Supabase supprime définitivement les projets restés plus de 30 jours dans la corbeille (tâche `portfolio-vider-corbeille`, visible dans **Integrations**, puis **Cron**).
+- **Réveil quotidien** : le projet Supabase gratuit se met en pause après une semaine sans activité. Une fonction planifiée Netlify (`netlify/functions/supabase-keepalive.mts`) fait une petite lecture chaque jour pour l'éviter. Elle est visible dans Netlify, dans **Logs**, puis **Functions**.
+
+## Règles pour la base
+
+Ne jamais modifier une migration déjà envoyée sur `main` : tout changement de base passe par un nouveau fichier dans `supabase/migrations/`.

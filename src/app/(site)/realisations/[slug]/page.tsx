@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { categoriesLabel } from '@/components/ProjectCard';
 import { Roll, Words } from '@/components/Roll';
-import { getProject, getProjects, PAGES } from '@/content/site';
+import { PAGES } from '@/content/site';
+import { getProject, getProjects } from '@/lib/content';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Les projets ajoutés plus tard dans le dashboard ont aussi leur page.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const projects = await getProjects();

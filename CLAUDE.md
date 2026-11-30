@@ -50,6 +50,14 @@ Le résultat doit être visuellement et fonctionnellement identique à ces maque
 - Le dashboard (`/admin`) est réservé à l'administratrice connectée et exclu de Google (`noindex`).
 - Le formulaire de contact passe par une route serveur, avec validation, champ piège anti-robot et limitation du nombre d'envois.
 
+## Base de données (Supabase)
+
+- Le projet Supabase est relié à ce dépôt par l'intégration GitHub de Supabase : à chaque push sur `main`, les nouveaux fichiers de `supabase/migrations/` sont appliqués automatiquement à la base de production. Aucun SQL n'est collé à la main.
+- **Ne jamais modifier une migration déjà poussée sur `main`.** Tout changement de base passe par un nouveau fichier `supabase/migrations/AAAAMMJJHHMMSS_nom.sql`, daté après le dernier.
+- `seed.sql` n'est pas appliqué en production : tout contenu à insérer passe aussi par une migration.
+- Les droits ne sont pas donnés automatiquement aux nouvelles tables : chaque nouvelle table a sa RLS activée, ses règles et ses `GRANT` explicites, au strict nécessaire.
+- Le contenu de secours `src/content/site.ts` est affiché si Supabase est absent ou ne répond pas : le build ne doit jamais échouer à cause de Supabase.
+
 ## Façon de travailler
 
 - Le quota du compte est limité : travaille efficacement, sans explorations inutiles, sans refontes successives, sans fichiers d'exemple.

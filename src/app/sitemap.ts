@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { getProjects } from '@/content/site';
+import { getProjects } from '@/lib/content';
 import { SITE_URL } from '@/lib/site-url';
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await getProjects();

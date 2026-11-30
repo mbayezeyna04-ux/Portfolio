@@ -3,7 +3,8 @@ import { Cta } from '@/components/Cta';
 import { ProjectCard } from '@/components/ProjectCard';
 import { ProjectFilters } from '@/components/ProjectFilters';
 import { Words } from '@/components/Roll';
-import { getProjects, getVisibleCategories, PAGES } from '@/content/site';
+import { PAGES } from '@/content/site';
+import { getProjects, getVisibleCategories } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Réalisations',

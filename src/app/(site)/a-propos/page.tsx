@@ -5,7 +5,7 @@ import { Cta } from '@/components/Cta';
 import { Icon } from '@/components/Icon';
 import { Words } from '@/components/Roll';
 import { Tools } from '@/components/Tools';
-import { getAbout, getPhotos } from '@/content/site';
+import { getAbout, getPhotos } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'À propos',

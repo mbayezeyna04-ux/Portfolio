@@ -3,7 +3,8 @@ import { ContactForm } from '@/components/ContactForm';
 import { SocialLink } from '@/components/Footer';
 import { Icon } from '@/components/Icon';
 import { Roll, Words } from '@/components/Roll';
-import { getFaq, getSettings, PAGES } from '@/content/site';
+import { PAGES } from '@/content/site';
+import { getFaq, getSettings } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Démarrer un projet',
