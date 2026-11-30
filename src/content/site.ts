@@ -92,6 +92,8 @@ export type AboutContent = {
 
 export type PhotosContent = { home: Media; about: Media };
 
+export type LegalContent = { title: string; sections: LegalSection[]; verified: boolean };
+
 export type Settings = {
   email: string;
   socials: Social[];
@@ -397,6 +399,7 @@ export const FALLBACK = {
   about: ABOUT,
   photos: PHOTOS,
   settings: SETTINGS,
+  legal: { title: PAGES.legal.title, sections: PAGES.legal.sections, verified: false } as LegalContent,
 };
 
 export type SiteData = typeof FALLBACK;

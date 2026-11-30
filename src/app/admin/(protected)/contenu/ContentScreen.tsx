@@ -11,8 +11,8 @@ import { uploadMedia } from '../medias/actions';
 import { useUI } from '../ui';
 import { saveSiteContent } from './actions';
 
-type Tab = 'accueil' | 'process' | 'faq' | 'apropos' | 'photos';
-type Key = 'home' | 'process' | 'faq' | 'about' | 'photos';
+type Tab = 'accueil' | 'process' | 'faq' | 'apropos' | 'photos' | 'legal';
+type Key = 'home' | 'process' | 'faq' | 'about' | 'photos' | 'legal';
 
 const TABS: [Tab, string][] = [
   ['accueil', "Page d'accueil"],
@@ -20,6 +20,7 @@ const TABS: [Tab, string][] = [
   ['faq', 'Questions fréquentes'],
   ['apropos', 'À propos'],
   ['photos', 'Photos'],
+  ['legal', 'Mentions légales'],
 ];
 
 const SUBS: Record<Tab, string> = {
@@ -28,6 +29,7 @@ const SUBS: Record<Tab, string> = {
   faq: 'Les questions affichées à côté du formulaire, sur la page « Démarrer un projet ».',
   apropos: 'Ta présentation, tes compétences et tes outils.',
   photos: 'Tes photos, utilisées sur le site et dans ce dashboard.',
+  legal: 'La page « Mentions légales », liée en bas de chaque page et sous le formulaire de contact.',
 };
 
 const num = (i: number) => String(i + 1).padStart(2, '0');
@@ -59,6 +61,13 @@ export function ContentScreen({ content }: { content: AdminContent }) {
   const [newChip, setNewChip] = useState<Record<number, string>>({});
   const [aboutText, setAboutText] = useState(content.about.paragraphs.join('\n\n'));
   const [same, setSame] = useState(content.photos.home.src === content.photos.about.src);
+  // Mentions légales : chaque rubrique est éditée comme un texte, paragraphes séparés par une ligne vide.
+  const [legal, setLegal] = useState(content.legal.sections.map((s) => ({ title: s.title, text: s.paragraphs.join('\n\n') })));
+  const [legalOk, setLegalOk] = useState(content.legal.verified);
+  const updLegal = (fn: (l: typeof legal) => typeof legal) => {
+    setLegal(fn);
+    touch('legal');
+  };
 
   useEffect(() => () => setDirty(false), [setDirty]);
 
@@ -80,6 +89,13 @@ export function ContentScreen({ content }: { content: AdminContent }) {
       process: changed.includes('process') ? d.process : undefined,
       faq: changed.includes('faq') ? d.faq : undefined,
       about: changed.includes('about') ? about : undefined,
+      legal: changed.includes('legal')
+        ? {
+            title: content.legal.title,
+            verified: legalOk,
+            sections: legal.map((s) => ({ title: s.title, paragraphs: s.text.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean) })),
+          }
+        : undefined,
       photos:
         changed.includes('photos') && d.photos.home.mediaId && d.photos.about.mediaId
           ? { home: { mediaId: d.photos.home.mediaId, alt: d.photos.home.alt }, about: { mediaId: d.photos.about.mediaId, alt: d.photos.about.alt } }
@@ -511,6 +527,116 @@ export function ContentScreen({ content }: { content: AdminContent }) {
                 </div>
               );
             })}
+        </>
+      ) : null}
+
+      {tab === 'legal' ? (
+        <>
+          {legalOk ? null : (
+            <Verify text="Ce texte engage ta responsabilité (données personnelles, hébergeur, propriété intellectuelle). Fais-le relire, corrige-le si besoin, puis coche la case en bas de page. La mention « Texte d'exemple » disparaîtra alors du site." />
+          )}
+          <div className="card mb">
+            {legal.map((s, i) => (
+              <div key={i} className="fqr">
+                <div className="fqh">
+                  <b>{num(i)}</b>
+                  <div className="acts">
+                    <button
+                      type="button"
+                      className="icb"
+                      disabled={i === 0}
+                      aria-label="Monter la rubrique"
+                      onClick={() =>
+                        updLegal((l) => {
+                          const n = [...l];
+                          [n[i - 1], n[i]] = [n[i], n[i - 1]];
+                          return n;
+                        })
+                      }
+                    >
+                      <AdminIcon name="up" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icb"
+                      disabled={i === legal.length - 1}
+                      aria-label="Descendre la rubrique"
+                      onClick={() =>
+                        updLegal((l) => {
+                          const n = [...l];
+                          [n[i + 1], n[i]] = [n[i], n[i + 1]];
+                          return n;
+                        })
+                      }
+                    >
+                      <AdminIcon name="down" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icb"
+                      aria-label="Supprimer la rubrique"
+                      onClick={() => {
+                        const removed = legal[i];
+                        updLegal((l) => l.filter((_, j) => j !== i));
+                        toast('Rubrique supprimée', {
+                          undo: () =>
+                            updLegal((l) => {
+                              const n = [...l];
+                              n.splice(i, 0, removed);
+                              return n;
+                            }),
+                        });
+                      }}
+                    >
+                      <AdminIcon name="trash" />
+                    </button>
+                  </div>
+                </div>
+                <input
+                  aria-label={`Titre de la rubrique ${i + 1}`}
+                  value={s.title}
+                  maxLength={100}
+                  placeholder="Titre de la rubrique, par exemple Hébergement"
+                  onChange={(e) => updLegal((l) => l.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
+                />
+                <textarea
+                  aria-label={`Texte de la rubrique ${i + 1}`}
+                  style={{ minHeight: 110 }}
+                  value={s.text}
+                  onChange={(e) => updLegal((l) => l.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              className="btn"
+              disabled={legal.length >= 20}
+              onClick={() => {
+                updLegal((l) => [...l, { title: '', text: '' }]);
+                setTimeout(() => {
+                  const all = document.querySelectorAll<HTMLInputElement>('input[aria-label^="Titre de la rubrique "]');
+                  all[all.length - 1]?.focus();
+                }, 30);
+              }}
+            >
+              <AdminIcon name="plus" />
+              Ajouter une rubrique
+            </button>
+            <p className="sub" style={{ fontSize: 12, margin: '12px 0 0' }}>
+              Dans chaque texte, laisse une ligne vide entre deux paragraphes.
+            </p>
+          </div>
+          <label className="chk card" style={{ padding: '16px 20px' }}>
+            <input
+              type="checkbox"
+              checked={legalOk}
+              onChange={(e) => {
+                setLegalOk(e.target.checked);
+                touch('legal');
+              }}
+            />
+            J&apos;ai fait vérifier ce texte, il est exact
+          </label>
         </>
       ) : null}
     </>

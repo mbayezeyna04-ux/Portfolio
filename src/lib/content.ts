@@ -6,6 +6,7 @@ import {
   type Category,
   type FaqContent,
   type HomeContent,
+  type LegalContent,
   type Media,
   type PhotosContent,
   type ProcessContent,
@@ -158,6 +159,7 @@ async function fetchFromSupabase(): Promise<SiteData | null> {
     process: { ...merge<ProcessContent>(FALLBACK.process, value('process')), verified: verified('process', FALLBACK.process.verified) },
     faq: { ...merge<FaqContent>(FALLBACK.faq, value('faq')), verified: verified('faq', FALLBACK.faq.verified) },
     about: merge<AboutContent>(FALLBACK.about, value('about')),
+    legal: { ...merge<LegalContent>(FALLBACK.legal, value('legal')), verified: verified('legal', FALLBACK.legal.verified) },
     photos,
     settings,
   };
@@ -215,6 +217,9 @@ export async function getAbout(): Promise<AboutContent> {
 }
 export async function getPhotos(): Promise<PhotosContent> {
   return (await loadSite()).photos;
+}
+export async function getLegal(): Promise<LegalContent> {
+  return (await loadSite()).legal;
 }
 export async function getSettings(): Promise<Settings> {
   return (await loadSite()).settings;

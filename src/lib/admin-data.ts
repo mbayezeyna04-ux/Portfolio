@@ -1,5 +1,5 @@
 import 'server-only';
-import { FALLBACK, type AboutContent, type FaqContent, type HomeContent, type ProcessContent } from '@/content/site';
+import { FALLBACK, type AboutContent, type FaqContent, type HomeContent, type LegalContent, type ProcessContent } from '@/content/site';
 import { storagePublicUrl } from './supabase/env';
 import { createSessionClient } from './supabase/server';
 
@@ -166,6 +166,7 @@ export type AdminContent = {
   process: ProcessContent;
   faq: FaqContent;
   about: AboutContent;
+  legal: LegalContent;
   photos: { home: PhotoSlot; about: PhotoSlot };
 };
 
@@ -199,6 +200,7 @@ export async function loadContent(): Promise<AdminContent> {
     process: { ...merge(FALLBACK.process, v('process')), verified: row.get('process')?.verified ?? false },
     faq: { ...merge(FALLBACK.faq, v('faq')), verified: row.get('faq')?.verified ?? false },
     about: merge(FALLBACK.about, v('about')),
+    legal: { ...merge(FALLBACK.legal, v('legal')), verified: row.get('legal')?.verified ?? false },
     photos: { home: slot(refs.home, FALLBACK.photos.home), about: slot(refs.about, FALLBACK.photos.about) },
   };
 }

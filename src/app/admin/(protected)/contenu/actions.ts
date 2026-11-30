@@ -1,6 +1,6 @@
 'use server';
 
-import { FALLBACK, type AboutContent, type FaqContent, type HomeContent, type ProcessContent } from '@/content/site';
+import { FALLBACK, type AboutContent, type FaqContent, type HomeContent, type LegalContent, type ProcessContent } from '@/content/site';
 import { logActivity } from '@/lib/activity';
 import { requireAdmin } from '@/lib/auth';
 import { revalidateSite } from '@/lib/revalidate';
@@ -19,6 +19,7 @@ export type ContentInput = {
   process?: ProcessContent;
   faq?: FaqContent;
   about?: AboutContent;
+  legal?: LegalContent;
   photos?: PhotosInput;
 };
 
@@ -112,6 +113,28 @@ function cleanAbout(a: AboutContent): AboutContent {
   };
 }
 
+function cleanLegal(l: LegalContent): LegalContent {
+  const sections = (Array.isArray(l.sections) ? l.sections : [])
+    .map((s) => ({
+      title: String(s?.title ?? '').trim(),
+      paragraphs: (Array.isArray(s?.paragraphs) ? s.paragraphs : []).map((p) => String(p ?? '').trim()).filter(Boolean),
+    }))
+    // Une rubrique entièrement vide est simplement retirée.
+    .filter((s) => s.title || s.paragraphs.length);
+  if (!sections.length) no('Garde au moins une rubrique dans les mentions légales.');
+  if (sections.length > 20) no('20 rubriques au maximum.');
+  const bad = sections.findIndex((s) => !s.title || !s.paragraphs.length);
+  if (bad >= 0) no(`Complète le titre et le texte de la rubrique n° ${bad + 1}, ou supprime-la.`);
+  return {
+    title: FALLBACK.legal.title,
+    verified: !!l.verified,
+    sections: sections.map((s, i) => ({
+      title: txt(s.title, 100, `Le titre de la rubrique n° ${i + 1}`),
+      paragraphs: s.paragraphs.map((p) => txt(p, 3000, `Un paragraphe de la rubrique n° ${i + 1}`)),
+    })),
+  };
+}
+
 export async function saveSiteContent(input: ContentInput): Promise<Result> {
   await requireAdmin();
   // Chaque ligne précise « verified » : un envoi groupé met à vide les colonnes absentes.
@@ -127,6 +150,10 @@ export async function saveSiteContent(input: ContentInput): Promise<Result> {
       rows.push({ key: 'faq', value, verified });
     }
     if (input.about) rows.push({ key: 'about', value: cleanAbout(input.about), verified: false });
+    if (input.legal) {
+      const { verified, ...value } = cleanLegal(input.legal);
+      rows.push({ key: 'legal', value, verified });
+    }
     if (input.photos) {
       const { home, about } = input.photos;
       if (!UUID.test(home?.mediaId) || !UUID.test(about?.mediaId)) no('Choisis une photo.');
