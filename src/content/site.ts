@@ -307,14 +307,13 @@ const PHOTOS: PhotosContent = {
 /* ---------- Réglages (futur settings) ---------- */
 
 const SETTINGS: Settings = {
-  email: 'contact@seynaboumbaye.com',
-  // Adresses à compléter : tant qu'elles sont vides, les liens mènent à la page Contact, comme dans la maquette.
+  email: 'mbayezeyna04@gmail.com',
   socials: [
-    { name: 'Instagram', handle: '@seynaboumbaye', url: '', icon: 'ig' },
-    { name: 'Behance', handle: 'behance.net/seynaboumbaye', url: '', icon: 'be' },
-    { name: 'LinkedIn', handle: 'Seynabou Mbaye', url: '', icon: 'li' },
+    { name: 'Instagram', handle: '@zeynaaaa_mb', url: 'https://www.instagram.com/zeynaaaa_mb/', icon: 'ig' },
+    { name: 'Behance', handle: 'behance.net/seynaboumbaye', url: 'https://www.behance.net/seynaboumbaye', icon: 'be' },
+    { name: 'LinkedIn', handle: 'Seynabou Mbaye', url: 'https://www.linkedin.com/in/seynabou-mbaye-4716a3297/', icon: 'li' },
   ],
-  whatsapp: '+221 00 000 00 00',
+  whatsapp: '+221 77 792 84 72',
   seoTitle: 'Seynabou Mbaye, Graphiste | Brand Identity Designer',
   seoDescription:
     'Seynabou Mbaye, graphiste à Dakar : identités visuelles, logos, packaging et social media. Découvrez mes projets et parlons du vôtre.',
@@ -358,13 +357,13 @@ export const PAGES = {
     title: 'Mentions légales',
     note: "Texte d'exemple, à faire vérifier avant la mise en ligne.",
     sections: [
-      { title: 'Éditrice du site', paragraphs: ['Seynabou Mbaye, graphiste indépendante, Dakar, Sénégal. Contact : contact@seynaboumbaye.com.'] },
+      { title: 'Éditrice du site', paragraphs: ['Seynabou Mbaye, graphiste indépendante, Dakar, Sénégal. Contact : mbayezeyna04@gmail.com.'] },
       { title: 'Hébergement', paragraphs: ['Le site est hébergé par Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis.'] },
       {
         title: 'Données personnelles',
         paragraphs: [
           'Le formulaire de contact recueille votre nom, votre email, votre téléphone (facultatif), le type de projet et votre message. Ces informations servent uniquement à répondre à votre demande et à vous envoyer un email de confirmation. Elles ne sont ni vendues, ni partagées avec des tiers, ni utilisées pour de la prospection.',
-          'Elles sont conservées le temps nécessaire au traitement de votre demande, puis supprimées. Conformément à la loi sénégalaise n° 2008-12 sur la protection des données à caractère personnel, vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à contact@seynaboumbaye.com.',
+          'Elles sont conservées le temps nécessaire au traitement de votre demande, puis supprimées. Conformément à la loi sénégalaise n° 2008-12 sur la protection des données à caractère personnel, vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à mbayezeyna04@gmail.com.',
         ],
       },
       { title: 'Cookies', paragraphs: ["Le site n'utilise aucun cookie publicitaire ni de suivi. Seul votre choix de mode clair ou sombre est mémorisé dans votre navigateur."] },

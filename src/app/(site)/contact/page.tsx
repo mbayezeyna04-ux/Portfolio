@@ -3,7 +3,7 @@ import { ContactForm } from '@/components/ContactForm';
 import { SocialLink } from '@/components/Footer';
 import { Icon } from '@/components/Icon';
 import { Roll, Words } from '@/components/Roll';
-import { FALLBACK, PAGES } from '@/content/site';
+import { PAGES } from '@/content/site';
 import { getFaq, getSettings } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -57,7 +57,7 @@ export default async function ContactPage() {
             </p>
           ) : null}
           {/* Mention affichée tant que les coordonnées d'exemple n'ont pas été remplacées dans les Paramètres. */}
-          {settings.whatsapp === FALLBACK.settings.whatsapp ? <p className="note">{t.exampleNote}</p> : null}
+          {settings.whatsapp === '+221 00 000 00 00' ? <p className="note">{t.exampleNote}</p> : null}
           <div className="faq rv">
             <p className="lbl">{faq.title}</p>
             {faq.items.map((q) => (
