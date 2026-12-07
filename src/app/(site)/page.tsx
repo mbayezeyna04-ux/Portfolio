@@ -44,7 +44,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="pic">
-          <Image src={photos.home.path} alt={photos.home.alt} width={photos.home.width} height={photos.home.height} priority sizes="(max-width:760px) 330px, 502px" />
+          <Image src={photos.home.path} alt={photos.home.alt} width={photos.home.width} height={photos.home.height} priority sizes="(max-width:760px) 330px, 600px" />
         </div>
         <Ribbon />
         <div className="hfade" />

@@ -77,6 +77,8 @@ main{padding-top:100px}
 .hero .txt{position:relative;z-index:4}
 
 .pic img{max-height:min(calc(100vh - 100px),740px);width:auto;filter:var(--phf)}
+/* Ordinateur : la photo de l'accueil prend la hauteur de l'écran, au lieu d'être bridée par la largeur de sa colonne. */
+@media(min-width:761px){.hero{min-height:min(calc(100vh - 84px),860px);overflow-x:clip}.pic{justify-content:flex-end}.pic img{flex:none;height:min(calc(100vh - 96px),850px);max-height:none;max-width:none;width:auto}}
 .track{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .belt{display:flex;gap:22px;width:max-content;animation:belt 70s linear infinite;padding-left:22px}
 .track:hover .belt{animation-play-state:paused}
