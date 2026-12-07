@@ -45,6 +45,17 @@ Adresse : `/admin` (connexion obligatoire).
 - **Messages** : demandes du formulaire de contact, recherche, statuts, notes internes.
 - **Statistiques** : pages vues, projets les plus vus, messages reçus sur 30 jours. Comptées sans cookie ni adresse IP (empreinte qui change chaque jour), robots et visites de Seynabou exclus.
 
+## Installer le dashboard comme une application
+
+Le dashboard s'installe comme une application (icône « SM », ouverture en plein écran, sans barre d'adresse). Rien à télécharger dans un store.
+
+- **iPhone ou iPad** : ouvre `https://seynaboumbaye.netlify.app/admin` dans **Safari**, touche le bouton **Partager** (le carré avec une flèche), puis **Sur l'écran d'accueil**, puis **Ajouter**.
+- **Android** : ouvre la même adresse dans **Chrome**, touche **⋮** en haut à droite, puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+- **Mac ou PC avec Chrome** : ouvre la même adresse, puis clique sur l'icône d'installation à droite de la barre d'adresse (un écran avec une flèche), puis **Installer**. L'application apparaît dans le Dock ou la barre des tâches.
+- **Mac avec Safari** : ouvre la même adresse, puis menu **Fichier**, puis **Ajouter au Dock**.
+
+Connecte-toi une première fois dans l'application installée. Le lien « Mot de passe oublié » reçu par email s'ouvre dans le navigateur : termine le changement là, puis reviens dans l'application.
+
 ## Brancher Supabase
 
 Cette partie se fait une seule fois. Suis les étapes dans l'ordre.
