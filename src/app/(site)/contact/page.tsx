@@ -17,7 +17,7 @@ export default async function ContactPage() {
   const t = PAGES.contact;
 
   return (
-    <section className="wrap ptop" style={{ paddingBottom: 100 }}>
+    <section className="wrap ptop halo halo-l" style={{ paddingBottom: 100 }}>
       <h1 className="big" style={{ fontSize: 'clamp(48px,8vw,110px)' }}>
         <Words text={t.titleLines[0]} />
         <br />

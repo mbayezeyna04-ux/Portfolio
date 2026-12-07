@@ -66,7 +66,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band">
+      <section className="band halo">
         <div className="wrap">
           <p className="lbl rv">{home.servicesLabel}</p>
           <div className="sv">
@@ -83,7 +83,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band" style={{ paddingTop: 0 }}>
+      <section className="band halo" style={{ paddingTop: 0 }}>
         <div className="wrap proc">
           <div className="side">
             <h2 className="h2 sm rv">{process.title}</h2>

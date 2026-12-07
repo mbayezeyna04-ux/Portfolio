@@ -24,7 +24,7 @@ export default async function RealisationsPage() {
         </h1>
         <p className="rv">{t.intro}</p>
       </section>
-      <section className="wrap" style={{ paddingBottom: 90 }}>
+      <section className="wrap halo halo-tall" style={{ paddingBottom: 90 }}>
         <ProjectFilters filters={[t.all, ...categories]} />
         <div className="grid" id="g">
           {projects.map((p) => (
