@@ -219,7 +219,7 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
               <textarea id="ex1" value={d.context} maxLength={5000} onChange={(e) => set('context', e.target.value)} />
             </div>
             <div className="f" style={{ margin: 0 }}>
-              <label htmlFor="ex2">Mon intervention</label>
+              <label htmlFor="ex2">Approche créative</label>
               <textarea id="ex2" value={d.work} maxLength={5000} onChange={(e) => set('work', e.target.value)} />
             </div>
           </div>
@@ -340,7 +340,7 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
               <p>{d.context || '...'}</p>
             </div>
             <div>
-              <b>Mon intervention</b>
+              <b>Approche créative</b>
               <p>{d.work || '...'}</p>
             </div>
           </div>

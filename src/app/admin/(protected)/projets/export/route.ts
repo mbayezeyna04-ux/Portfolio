@@ -134,7 +134,7 @@ export async function GET(req: NextRequest) {
     'Client',
     'Label des Créatifs',
     'Contexte',
-    'Mon intervention',
+    'Approche créative',
     'Adresse sur le site',
     'Image de couverture',
     'Galerie',
