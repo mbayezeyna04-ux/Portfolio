@@ -340,8 +340,8 @@ export const PAGES = {
     madeBy: 'Réalisé par',
     madeByName: 'Seynabou Mbaye',
     agency: 'Réalisé au sein du Label des Créatifs',
-    context: 'Le contexte',
-    work: "Ce que j'ai fait",
+    context: 'Contexte',
+    work: 'Mon intervention',
     next: 'Projet suivant',
   },
   contact: {

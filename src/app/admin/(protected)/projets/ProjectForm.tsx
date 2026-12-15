@@ -109,7 +109,11 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
     if (d.published && !d.coverId) return toast('Choisis une image de couverture avant de publier ce projet');
     if (d.featured && !(project?.featured) && featuredOthers >= 4) return toast("4 projets maximum sur l'accueil : retire d'abord une étoile");
     setSaving(true);
-    const r = await saveProject({ ...d, id: project?.id });
+    /* Si la page date d'une version précédente du site, l'enregistrement échoue : on le dit clairement. */
+    const r = await saveProject({ ...d, id: project?.id }).catch(() => ({
+      ok: false as const,
+      error: "L'enregistrement n'a pas pu se faire. Actualise la page, puis réessaie.",
+    }));
     setSaving(false);
     if (!r.ok) return toast(r.error);
     setDirty(false);
@@ -211,11 +215,11 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
               Réalisé au sein du Label des Créatifs (mention discrète sur la page du projet)
             </label>
             <div className="f">
-              <label htmlFor="ex1">Le contexte</label>
+              <label htmlFor="ex1">Contexte</label>
               <textarea id="ex1" value={d.context} maxLength={5000} onChange={(e) => set('context', e.target.value)} />
             </div>
             <div className="f" style={{ margin: 0 }}>
-              <label htmlFor="ex2">Ce que j&apos;ai fait</label>
+              <label htmlFor="ex2">Mon intervention</label>
               <textarea id="ex2" value={d.work} maxLength={5000} onChange={(e) => set('work', e.target.value)} />
             </div>
           </div>
@@ -332,11 +336,11 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
           </div>
           <div className="tx">
             <div>
-              <b>Le contexte</b>
+              <b>Contexte</b>
               <p>{d.context || '...'}</p>
             </div>
             <div>
-              <b>Ce que j&apos;ai fait</b>
+              <b>Mon intervention</b>
               <p>{d.work || '...'}</p>
             </div>
           </div>

@@ -33,7 +33,7 @@ header{position:fixed;top:14px;left:0;right:0;z-index:30;display:flex;justify-co
 .pcta{display:inline-flex;align-items:center;height:42px;padding:0 18px;margin-left:16px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;overflow:hidden;max-width:220px;transition:max-width .55s cubic-bezier(.7,0,.2,1),padding .55s cubic-bezier(.7,0,.2,1),margin .55s cubic-bezier(.7,0,.2,1),opacity .35s,background-color .3s}
 .pcta:hover{background:var(--acch)}
 .mode,.burger{flex:none;background:none;border:1px solid var(--glassb);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:transform .4s,border-color .3s,max-width .55s cubic-bezier(.7,0,.2,1),margin .55s,opacity .35s;overflow:hidden;padding:0}
-.mode>span{display:grid;place-items:center}.mode .i-moon,html[data-mode=light] .mode .i-sun{display:none}html[data-mode=light] .mode .i-moon{display:block}
+.mode>span{display:grid;place-items:center}.mode .i-moon,html[data-mode=light] .mode .i-sun{display:none}html[data-mode=light] .mode .i-moon{display:grid}
 .mode{margin-left:8px}.mode:hover{border-color:var(--ink);transform:rotate(25deg)}.mode svg,.burger svg{width:19px;height:19px;flex:none}
 .burger{max-width:0;opacity:0;margin-left:0;border-width:0}
 .pill.cl{cursor:pointer}
@@ -114,7 +114,7 @@ main{padding-top:100px}
 .ptop>p{color:var(--soft);max-width:560px;font-size:19px;margin:18px 0 0}
 .filters{position:sticky;top:82px;z-index:12;display:flex;gap:6px;width:fit-content;max-width:100%;padding:6px;border-radius:999px;margin-bottom:34px}
 .filters::-webkit-scrollbar{display:none}
-.filters button{flex:none;font-size:15px;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--soft);cursor:pointer;transition:all .25s}
+.filters button{flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:15px;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--soft);cursor:pointer;transition:all .25s}
 .filters button:hover{border-color:var(--ink);color:var(--ink)}.filters button.on{background:var(--ink);border-color:var(--ink);color:var(--on)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}
 .card .im{overflow:hidden;border-radius:14px;background:var(--bg2);aspect-ratio:1.55}
@@ -262,6 +262,7 @@ html[data-mode=light] .halo::before{opacity:.75}
 @supports not (backdrop-filter:blur(1px)){.glass,.sv,.cf,.faq,.scard,.grid .card{background:var(--bg2)!important}}
 /* Dossiers en verre dépoli (page Réalisations) */
 .grid.gone{display:none}
+.grid.infold .card .meta span{display:none}
 .fold{animation:foldIn .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes foldIn{from{opacity:0;transform:translateY(26px) scale(.96)}}
 .fopen{animation:foldIn .5s cubic-bezier(.2,.8,.2,1) both}
@@ -307,3 +308,6 @@ html[data-mode=light] .fold-back{filter:saturate(.7) brightness(1.12)}
 .fold.go .doc.d1{transform:translate(6%,-110%) rotate(2deg)}
 .fold.go .doc.d2{transform:translate(44%,-90%) rotate(20deg)}
 .fold.go .fold-ic{transform:rotate(45deg) scale(1.15);background:#fff;color:#00638E}
+/* Centrage optique : le texte défilant des boutons remontait d'environ 1,5 px */
+:is(.pcta,.pill nav a) .rl{top:.1em}.filters button .rl{top:.05em}.btn .rl{top:.03em}
+.fopen{background:var(--lg),var(--card)!important;backdrop-filter:blur(28px) saturate(180%)!important}

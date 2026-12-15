@@ -35,7 +35,7 @@ export default async function RealisationsPage() {
         <p className="rv">{t.intro}</p>
       </section>
       <section className="wrap halo halo-tall" style={{ paddingBottom: 90 }}>
-        {folders ? <ProjectFolders all={t.all} folders={folders} /> : <ProjectFilters filters={[t.all, ...categories]} />}
+        {folders ? <ProjectFolders folders={folders} /> : <ProjectFilters filters={[t.all, ...categories]} />}
         <div className={folders ? 'grid gone' : 'grid'} id="g">
           {projects.map((p) => (
             <ProjectCard key={p.slug} p={p} />
