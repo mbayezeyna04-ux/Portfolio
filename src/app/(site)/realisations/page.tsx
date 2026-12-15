@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cta } from '@/components/Cta';
 import { ProjectCard } from '@/components/ProjectCard';
 import { ProjectFilters } from '@/components/ProjectFilters';
+import { ProjectFolders, type Folder } from '@/components/ProjectFolders';
 import { Words } from '@/components/Roll';
 import { PAGES } from '@/content/site';
 import { getProjects, getVisibleCategories } from '@/lib/content';
@@ -16,6 +17,15 @@ export default async function RealisationsPage() {
   const [projects, categories] = await Promise.all([getProjects(), getVisibleCategories()]);
   const t = PAGES.realisations;
 
+  /* Dossiers dès que deux catégories ont des projets publiés, sinon la barre de filtres simple. */
+  const folders: Folder[] | null =
+    categories.length >= 2
+      ? categories.map((c) => {
+          const list = projects.filter((p) => p.categories.includes(c));
+          return { name: c, count: list.length, covers: list.slice(0, 3).map((p) => p.cover) };
+        })
+      : null;
+
   return (
     <>
       <section className="wrap ptop">
@@ -25,8 +35,8 @@ export default async function RealisationsPage() {
         <p className="rv">{t.intro}</p>
       </section>
       <section className="wrap halo halo-tall" style={{ paddingBottom: 90 }}>
-        <ProjectFilters filters={[t.all, ...categories]} />
-        <div className="grid" id="g">
+        {folders ? <ProjectFolders all={t.all} folders={folders} /> : <ProjectFilters filters={[t.all, ...categories]} />}
+        <div className={folders ? 'grid gone' : 'grid'} id="g">
           {projects.map((p) => (
             <ProjectCard key={p.slug} p={p} />
           ))}
