@@ -19,6 +19,26 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(true);
   const lastY = useRef(0);
+  const navRef = useRef<HTMLElement>(null);
+  const [cap, setCap] = useState<{ x: number; w: number; i: number } | null>(null);
+
+  /* Capsule du menu : posée sur la page active, elle glisse vers le lien survolé. */
+  const placeCap = (el: HTMLElement | null | undefined) => {
+    const nav = navRef.current;
+    if (!nav || !el) return setCap(null);
+    const links = [...nav.querySelectorAll('a')];
+    setCap({ x: el.offsetLeft - 14, w: el.offsetWidth + 28, i: links.indexOf(el as HTMLAnchorElement) });
+  };
+  const capHome = () => placeCap(navRef.current?.querySelector<HTMLElement>('a.on'));
+
+  useEffect(() => {
+    capHome();
+    const onResize = () => capHome();
+    addEventListener('resize', onResize);
+    document.fonts?.ready.then(capHome);
+    return () => removeEventListener('resize', onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   const isMobile = () => window.innerWidth <= 860;
 
@@ -76,9 +96,16 @@ export function Header() {
           <Link className="brand" href="/">
             Seynabou Mbaye
           </Link>
-          <nav id="nav" aria-label="Navigation principale">
-            {PAGES.nav.map((n) => (
-              <Link key={n.href} href={n.href} className={isActive(pathname, n.href) ? 'on' : undefined}>
+          <nav id="nav" ref={navRef} aria-label="Navigation principale" onMouseLeave={capHome}>
+            <span className={`ncap${cap ? ' show' : ''}`} aria-hidden style={cap ? { transform: `translateX(${cap.x}px)`, width: cap.w } : undefined} />
+            {PAGES.nav.map((n, i) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className={[isActive(pathname, n.href) ? 'on' : '', cap?.i === i ? 'hl' : ''].join(' ').trim() || undefined}
+                onMouseEnter={(e) => placeCap(e.currentTarget)}
+                onFocus={(e) => placeCap(e.currentTarget)}
+              >
                 <Roll>{n.label}</Roll>
               </Link>
             ))}
