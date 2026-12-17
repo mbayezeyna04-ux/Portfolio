@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { InstaGrid } from '@/components/InstaGrid';
 import { categoriesLabel } from '@/components/ProjectCard';
 import { Roll, Words } from '@/components/Roll';
 import { PAGES } from '@/content/site';
@@ -35,6 +36,8 @@ export default async function ProjectPage({ params }: Props) {
   if (!p) notFound();
   const next = all[(all.findIndex((x) => x.slug === p.slug) + 1) % all.length];
   const t = PAGES.project;
+  /* Les projets Social Media s'affichent en grille façon Instagram. */
+  const social = p.categories.some((c) => c.toLowerCase().includes('social'));
 
   return (
     <section className="wrap ptop" style={{ paddingBottom: 90 }}>
@@ -72,7 +75,9 @@ export default async function ProjectPage({ params }: Props) {
           <p>{p.work}</p>
         </div>
       </div>
-      {p.gallery.length > 0 ? (
+      {p.gallery.length > 0 && social ? (
+        <InstaGrid images={p.gallery} />
+      ) : p.gallery.length > 0 ? (
         <div className="gal">
           {p.gallery.map((g) => (
             <Image

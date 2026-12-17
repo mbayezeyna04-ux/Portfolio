@@ -321,3 +321,29 @@ html[data-mode=light] .ncap{background:linear-gradient(160deg,rgba(191,216,227,.
 .pill nav a.on{color:var(--ink);font-weight:600}
 .pill nav a.hl{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.ncap{transition:opacity .2s}}
+/* Projets Social Media : grille façon Instagram */
+.ig{max-width:980px;margin:60px auto 0}
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ig-post{position:relative;display:block;aspect-ratio:1;padding:0;border:0;border-radius:12px;background:#111;cursor:zoom-in;overflow:hidden}
+.ig-post img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .4s}
+.ig-zoom{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s}
+.ig-zoom svg{width:30px;height:30px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.ig-post:hover img,.ig-post:focus-visible img{transform:scale(1.05)}
+.ig-post:hover .ig-zoom,.ig-post:focus-visible .ig-zoom{opacity:1}
+.ig-post:focus-visible{outline:2px solid var(--acct);outline-offset:-2px}
+.ig-lb{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);animation:igIn .25s ease both}
+.ig-lb figure{margin:0;animation:igPop .35s cubic-bezier(.2,.8,.2,1) both}
+.ig-lb img{display:block;width:min(86vh,94vw);height:auto;max-height:86vh;object-fit:contain;border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.ig-count{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;color:rgba(255,255,255,.85);letter-spacing:.04em}
+.ig-btn{position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:0;color:#fff;cursor:pointer;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.45);backdrop-filter:blur(12px);transition:background .3s,transform .3s}
+.ig-btn:hover{background:rgba(255,255,255,.3);transform:scale(1.06)}
+.ig-btn svg{width:22px;height:22px}
+.ig-x{top:16px;right:16px}.ig-prev{left:20px;top:50%;margin-top:-24px}.ig-next{right:20px;top:50%;margin-top:-24px}
+@keyframes igIn{from{opacity:0}}
+@keyframes igPop{from{opacity:0;transform:scale(.96)}}
+@media(max-width:760px){
+ .ig{margin-top:40px}
+ .ig-grid{gap:7px}.ig-post{border-radius:8px}
+ .ig-prev,.ig-next{top:auto;bottom:22px;margin-top:0}.ig-prev{left:calc(50% - 60px)}.ig-next{right:calc(50% - 60px)}
+}
+@media(prefers-reduced-motion:reduce){.ig-post img,.ig-lb,.ig-lb figure{transition:none;animation:none}}

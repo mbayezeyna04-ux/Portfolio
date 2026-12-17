@@ -20,6 +20,10 @@ const PATHS: Record<IconName, string[]> = {
   pkg: ["M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5", "M12 12l8 -4.5", "M12 12l0 9", "M12 12l-8 -4.5", "M16 5.25l-8 4.5"],
   menu: ["M4 6l16 0", "M4 12l16 0", "M4 18l16 0"],
   x: ["M18 6l-12 12", "M6 6l12 12"],
+  chl: ["M15 6l-6 6l6 6"],
+  chr: ["M9 6l6 6l-6 6"],
+  max: ["M16 4l4 0l0 4", "M14 10l6 -6", "M8 20l-4 0l0 -4", "M4 20l6 -6"],
+  grid: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
 };
 
 export function Icon({ name }: { name: IconName }) {

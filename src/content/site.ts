@@ -14,7 +14,7 @@
 
 export type IconName =
   | 'plus' | 'pal' | 'vb' | 'mob' | 'mail' | 'wa' | 'aur' | 'ig' | 'be' | 'li'
-  | 'msg' | 'inv' | 'sea' | 'pen' | 'adj' | 'pkg' | 'menu' | 'x';
+  | 'msg' | 'inv' | 'sea' | 'pen' | 'adj' | 'pkg' | 'menu' | 'x' | 'chl' | 'chr' | 'max' | 'grid';
 
 export type Media = {
   path: string;
