@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Roll } from './Roll';
 
 type Field = 'fn' | 'fe' | 'fk' | 'fm';
@@ -28,6 +29,7 @@ export function ContactForm({
   const [trap, setTrap] = useState('');
   // Heure d'affichage du formulaire : un envoi en moins de 2 secondes vient d'un robot.
   const shownAt = useRef(Date.now());
+  const router = useRouter();
 
   const change = (id: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [id]: e.target.value }));
@@ -65,9 +67,12 @@ export function ContactForm({
           elapsed: Date.now() - shownAt.current,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string; recap?: boolean };
       if (res.ok && data.ok) {
+        // Page de remerciement dédiée ; « recap » indique qu'un récapitulatif part par email.
         setSent(true);
+        const first = values.fn.trim().split(/\s+/)[0];
+        router.push(`/contact/merci?p=${encodeURIComponent(first)}${data.recap ? '&r=1' : ''}`);
       } else {
         const f = data.field ? FIELDS[data.field] : undefined;
         setBad(f ?? null);

@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto';
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { PAGES } from '@/content/site';
-import { button, emailFrom, field, hasOwnDomain, isEmailConfigured, layout, paragraph, sendEmail } from '@/lib/email';
+import { button, emailFrom, field, hasOwnDomain, isEmailConfigured, layout, paragraph, recapBox, sendEmail, small } from '@/lib/email';
+import { isGmailConfigured, sendGmail } from '@/lib/gmail';
 import { SITE_URL } from '@/lib/site-url';
 import { supabaseSecretKey } from '@/lib/supabase/secret';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -11,8 +12,9 @@ import { createServiceClient } from '@/lib/supabase/service';
  * 1. Validation (identique à celle du formulaire), champ piège contre les robots.
  * 2. Limitation des envois répétés par adresse IP (empreinte seulement).
  * 3. Enregistrement dans messages, statut « nouveau ».
- * 4. Alerte à Seynabou et confirmation au client (Resend), si activées.
- *    Si un email échoue, le message reste enregistré et la confirmation s'affiche quand même.
+ * 4. Alerte à Seynabou (Resend) et confirmation au client avec le récapitulatif de sa demande
+ *    (Gmail tant qu'il n'y a pas de domaine, sinon Resend), si activées.
+ *    Les emails partent après la réponse : le visiteur n'attend pas. S'ils échouent, le message reste enregistré.
  */
 
 export const dynamic = 'force-dynamic';
@@ -90,16 +92,19 @@ export async function POST(req: NextRequest) {
       .single();
     if (error) throw new Error(error.message);
 
-    // Emails (le message est déjà enregistré : un échec ici ne change rien pour le visiteur).
-    if (isEmailConfigured()) {
-      const { data: s } = await sb
-        .from('settings')
-        .select('email, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color')
-        .maybeSingle();
-      const jobs: Promise<boolean>[] = [];
-      const accent = (s?.accent_color as string) || '#00638E';
+    // Emails : lus et envoyés après la réponse, pour que le visiteur n'attende pas.
+    const { data: s } = await sb
+      .from('settings')
+      .select('email, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color')
+      .maybeSingle();
+    const accent = (s?.accent_color as string) || '#00638E';
+    const canConfirm = isGmailConfigured() || (isEmailConfigured() && hasOwnDomain());
+    const confirm = Boolean(s?.confirm_enabled && canConfirm);
 
-      if (s?.notify_enabled && EMAIL.test(s.notify_email ?? '')) {
+    after(async () => {
+      const jobs: Promise<boolean>[] = [];
+
+      if (isEmailConfigured() && s?.notify_enabled && EMAIL.test(s.notify_email ?? '')) {
         const link = `${SITE_URL}/admin/messages?id=${saved.id}`;
         jobs.push(
           sendEmail({
@@ -123,34 +128,45 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Confirmation au client : seulement avec un domaine vérifié (sinon Resend la refuse).
-      if (s?.confirm_enabled && (s.confirm_text ?? '').trim() && hasOwnDomain()) {
+      // Confirmation au client, avec le récapitulatif de ce qu'il a rempli.
+      if (confirm) {
         const firstName = name.split(/\s+/)[0];
-        const text = String(s.confirm_text).replace(/\{\s*pr[ée]nom\s*\}/gi, firstName);
-        jobs.push(
-          sendEmail({
-            to: email,
-            replyTo: EMAIL.test(s.email ?? '') ? s.email : undefined,
-            subject: 'Merci pour votre message',
-            html: layout({
-              accent,
-              preheader: text.split('\n')[0],
-              title: 'Merci pour votre message',
-              body: text
-                .split(/\n\s*\n/)
-                .map((p) => paragraph(p.trim()))
-                .join(''),
-            }),
-            text,
-          }),
-        );
+        const intro = (String(s?.confirm_text ?? '').trim() ||
+          `Bonjour {prénom},\n\nMerci pour votre message, je l'ai bien reçu. Je reviens vers vous sous 48 heures pour en parler.\n\nÀ très vite,\nSeynabou Mbaye\nGraphiste | Brand Identity Designer`
+        ).replace(/\{\s*pr[ée]nom\s*\}/gi, firstName);
+        const rows: [string, string][] = [
+          ['Nom', name],
+          ['Email', email],
+          ...(phone ? ([['Téléphone', phone]] as [string, string][]) : []),
+          ['Type de projet', projectType],
+          ['Votre message', message],
+        ];
+        const html = layout({
+          accent,
+          preheader: 'Votre brief est bien reçu. Voici le récapitulatif de votre demande.',
+          title: 'Votre brief est bien reçu',
+          body:
+            intro
+              .split(/\n\s*\n/)
+              .map((p) => paragraph(p.trim()))
+              .join('') +
+            recapBox('Récapitulatif de votre demande', rows) +
+            small("Une précision à ajouter ? Répondez simplement à cet email.\nVous recevez ce message parce que vous avez rempli le formulaire « Démarrer un projet » sur le site de Seynabou Mbaye."),
+        });
+        const text =
+          `${intro}\n\nRécapitulatif de votre demande\n` +
+          rows.map(([l, v]) => `${l} : ${v}`).join('\n') +
+          `\n\nUne précision à ajouter ? Répondez simplement à cet email.`;
+        const mail = { to: email, replyTo: EMAIL.test(s?.email ?? '') ? s!.email : undefined, subject: 'Votre brief est bien reçu', html, text };
+        jobs.push(isGmailConfigured() ? sendGmail(mail) : sendEmail(mail));
       }
-      await Promise.allSettled(jobs);
-    } else {
-      console.warn(`[contact] RESEND_API_KEY manque : message enregistré, aucun email envoyé (expéditeur prévu : ${emailFrom()}).`);
-    }
 
-    return NextResponse.json({ ok: true });
+      if (!jobs.length) console.warn(`[contact] Aucun email envoyé (Resend : ${isEmailConfigured() ? emailFrom() : 'non configuré'}, Gmail : ${isGmailConfigured() ? 'oui' : 'non'}).`);
+      await Promise.allSettled(jobs);
+    });
+
+    return NextResponse.json({ ok: true, recap: confirm });
+
   } catch (e) {
     console.error('[contact] Enregistrement impossible :', e instanceof Error ? e.message : e);
     return fail(500, "L'envoi n'a pas pu se faire pour le moment. Réessayez dans un instant.");

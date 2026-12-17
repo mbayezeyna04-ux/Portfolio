@@ -77,3 +77,12 @@ export const field = (label: string, value: string) =>
 
 export const button = (label: string, href: string, accent = '#00638E') =>
   `<p style="margin:22px 0 6px;"><a href="${esc(href)}" style="display:inline-block;background:${/^#[0-9A-Fa-f]{6}$/.test(accent) ? accent : '#00638E'};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:10px;">${esc(label)}</a></p>`;
+
+/** Encadré gris pour le récapitulatif d'une demande. */
+export const recapBox = (title: string, rows: [string, string][]) =>
+  `<div style="margin:26px 0 8px;padding:18px 20px 8px;background:#f4f6f7;border-radius:12px;">` +
+  `<p style="margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#00638E;">${esc(title)}</p>` +
+  rows.map(([l, v]) => field(l, v)).join('') +
+  `</div>`;
+
+export const small = (text: string) => `<p style="margin:18px 0 0;font-size:13px;line-height:1.55;color:#5e5e5a;">${nl2br(text)}</p>`;

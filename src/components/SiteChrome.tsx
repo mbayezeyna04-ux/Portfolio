@@ -1,6 +1,7 @@
 import { Cursor } from './Cursor';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { NavProgress } from './NavProgress';
 import { PageView } from './PageView';
 import { Reveal } from './Reveal';
 import { getSettings } from '@/lib/content';
@@ -25,6 +26,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AccentStyle color={settings.accentColor} />
+      <NavProgress />
       <Header />
       <main id="app">{children}</main>
       <Footer socials={settings.socials.filter((s) => s.handle || s.url)} />

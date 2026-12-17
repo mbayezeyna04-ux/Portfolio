@@ -40,7 +40,7 @@ export function ProjectFolders({ folders }: { folders: Folder[] }) {
         const ok = (c.dataset.c ?? '').split('|').includes(f);
         c.classList.remove('in');
         c.classList.toggle('hide', !ok);
-        if (ok) setTimeout(() => c.classList.add('in'), 60 + i * 50);
+        if (ok) setTimeout(() => c.classList.add('in'), 40 + i * 35);
       });
     },
     [],
@@ -74,7 +74,7 @@ export function ProjectFolders({ folders }: { folders: Folder[] }) {
     setTimeout(() => {
       setOpening(null);
       go(f);
-    }, 480);
+    }, 320);
   };
 
   const back = () => go(null);
@@ -107,11 +107,11 @@ export function ProjectFolders({ folders }: { folders: Folder[] }) {
         </div>
       ) : (
         <div className="filters glass fopen" ref={bar} role="group" aria-label="Changer de catégorie">
-          <button type="button" className="fback" onClick={back}>
+          <button type="button" className="fback" onClick={back} aria-label="Tout : revenir aux dossiers">
             <span className="fback-ic" aria-hidden>
-              <Icon name="aur" />
+              <Icon name="grid" />
             </span>
-            <Roll>Dossiers</Roll>
+            <Roll>Tout</Roll>
           </button>
           {folders.map((x) => x.name).map((f) => (
             <button key={f} type="button" className={f === open ? 'on' : undefined} aria-pressed={f === open} onClick={() => go(f)}>

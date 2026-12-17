@@ -6,6 +6,9 @@ import { Roll, Words } from '@/components/Roll';
 import { PAGES } from '@/content/site';
 import { getFaq, getSettings } from '@/lib/content';
 
+/* Lien qui ouvre directement une conversation WhatsApp, avec un premier message déjà écrit. */
+const waLink = (number: string, text: string) => `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+
 export const metadata: Metadata = {
   title: 'Démarrer un projet',
   description: PAGES.contact.intro,
@@ -38,6 +41,19 @@ export default async function ContactPage() {
               </b>
             </div>
           </a>
+          {settings.whatsapp ? (
+            <a href={waLink(settings.whatsapp, t.whatsappMessage)} target="_blank" rel="noopener noreferrer">
+              <span className="ci">
+                <Icon name="wa" />
+              </span>
+              <div>
+                <span>{t.whatsappLabel}</span>
+                <b>
+                  <Roll>{settings.whatsapp}</Roll>
+                </b>
+              </div>
+            </a>
+          ) : null}
           {settings.socials.filter((s) => s.handle).map((s) => (
             <SocialLink key={s.name} social={s}>
               <span className="ci">
@@ -51,11 +67,6 @@ export default async function ContactPage() {
               </div>
             </SocialLink>
           ))}
-          {settings.whatsapp ? (
-            <p className="wa">
-              {t.whatsappLabel} <b>{settings.whatsapp}</b>
-            </p>
-          ) : null}
           {/* Mention affichée tant que les coordonnées d'exemple n'ont pas été remplacées dans les Paramètres. */}
           {settings.whatsapp === '+221 00 000 00 00' ? <p className="note">{t.exampleNote}</p> : null}
           <div className="faq rv">
