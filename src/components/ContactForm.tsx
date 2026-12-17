@@ -67,12 +67,11 @@ export function ContactForm({
           elapsed: Date.now() - shownAt.current,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string; recap?: boolean };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string };
       if (res.ok && data.ok) {
-        // Page de remerciement dédiée ; « recap » indique qu'un récapitulatif part par email.
+        // Page de remerciement dédiée.
         setSent(true);
-        const first = values.fn.trim().split(/\s+/)[0];
-        router.push(`/contact/merci?p=${encodeURIComponent(first)}${data.recap ? '&r=1' : ''}`);
+        router.push('/contact/merci');
       } else {
         const f = data.field ? FIELDS[data.field] : undefined;
         setBad(f ?? null);

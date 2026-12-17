@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { PAGES } from '@/content/site';
-import { button, emailFrom, field, hasOwnDomain, isEmailConfigured, layout, paragraph, recapBox, sendEmail, small } from '@/lib/email';
+import { button, emailFrom, field, hasOwnDomain, isEmailConfigured, layout, sendEmail } from '@/lib/email';
+import { clientConfirmationEmail } from '@/lib/client-email';
 import { isGmailConfigured, sendGmail } from '@/lib/gmail';
 import { SITE_URL } from '@/lib/site-url';
 import { supabaseSecretKey } from '@/lib/supabase/secret';
@@ -95,7 +96,7 @@ export async function POST(req: NextRequest) {
     // Emails : lus et envoyés après la réponse, pour que le visiteur n'attende pas.
     const { data: s } = await sb
       .from('settings')
-      .select('email, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color')
+      .select('email, whatsapp, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color')
       .maybeSingle();
     const accent = (s?.accent_color as string) || '#00638E';
     const canConfirm = isGmailConfigured() || (isEmailConfigured() && hasOwnDomain());
@@ -141,23 +142,16 @@ export async function POST(req: NextRequest) {
           ['Type de projet', projectType],
           ['Votre message', message],
         ];
-        const html = layout({
+        const wa = String(s?.whatsapp ?? '').replace(/\D/g, '');
+        const { html, text, subject } = clientConfirmationEmail({
+          firstName,
+          intro,
+          rows,
           accent,
-          preheader: 'Votre brief est bien reçu. Voici le récapitulatif de votre demande.',
-          title: 'Votre brief est bien reçu',
-          body:
-            intro
-              .split(/\n\s*\n/)
-              .map((p) => paragraph(p.trim()))
-              .join('') +
-            recapBox('Récapitulatif de votre demande', rows) +
-            small("Une précision à ajouter ? Répondez simplement à cet email.\nVous recevez ce message parce que vous avez rempli le formulaire « Démarrer un projet » sur le site de Seynabou Mbaye."),
+          siteUrl: SITE_URL,
+          whatsappUrl: wa && !/^2210+$/.test(wa) ? `https://wa.me/${wa}` : undefined,
         });
-        const text =
-          `${intro}\n\nRécapitulatif de votre demande\n` +
-          rows.map(([l, v]) => `${l} : ${v}`).join('\n') +
-          `\n\nUne précision à ajouter ? Répondez simplement à cet email.`;
-        const mail = { to: email, replyTo: EMAIL.test(s?.email ?? '') ? s!.email : undefined, subject: 'Votre brief est bien reçu', html, text };
+        const mail = { to: email, replyTo: EMAIL.test(s?.email ?? '') ? s!.email : undefined, subject, html, text };
         jobs.push(isGmailConfigured() ? sendGmail(mail) : sendEmail(mail));
       }
 
@@ -165,7 +159,7 @@ export async function POST(req: NextRequest) {
       await Promise.allSettled(jobs);
     });
 
-    return NextResponse.json({ ok: true, recap: confirm });
+    return NextResponse.json({ ok: true });
 
   } catch (e) {
     console.error('[contact] Enregistrement impossible :', e instanceof Error ? e.message : e);

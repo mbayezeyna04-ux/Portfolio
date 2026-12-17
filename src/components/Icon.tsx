@@ -23,6 +23,7 @@ const PATHS: Record<IconName, string[]> = {
   chl: ["M15 6l-6 6l6 6"],
   chr: ["M9 6l6 6l-6 6"],
   max: ["M16 4l4 0l0 4", "M14 10l6 -6", "M8 20l-4 0l0 -4", "M4 20l6 -6"],
+  arr: ["M5 12l14 0", "M13 18l6 -6", "M13 6l6 6"],
   grid: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
 };
 

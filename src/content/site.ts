@@ -14,7 +14,7 @@
 
 export type IconName =
   | 'plus' | 'pal' | 'vb' | 'mob' | 'mail' | 'wa' | 'aur' | 'ig' | 'be' | 'li'
-  | 'msg' | 'inv' | 'sea' | 'pen' | 'adj' | 'pkg' | 'menu' | 'x' | 'chl' | 'chr' | 'max' | 'grid';
+  | 'msg' | 'inv' | 'sea' | 'pen' | 'adj' | 'pkg' | 'menu' | 'x' | 'chl' | 'chr' | 'max' | 'grid' | 'arr';
 
 export type Media = {
   path: string;
@@ -355,11 +355,9 @@ export const PAGES = {
     successText: 'Merci, votre message est bien arrivé. Je vous réponds rapidement.',
   },
   thanks: {
-    title: 'votre brief est bien reçu.',
-    text: 'Je le lis attentivement et je reviens vers vous sous 48 h.',
-    recap: 'Un récapitulatif de votre demande vient de vous être envoyé par email.',
+    title: 'Votre demande a bien été reçue.',
+    text: 'Je la lis attentivement et je reviens vers vous très vite.',
     back: 'Revenir au site',
-    works: 'Voir mes réalisations',
   },
   legal: {
     title: 'Mentions légales',

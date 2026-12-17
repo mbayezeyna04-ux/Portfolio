@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { ThanksFallback, ThanksText } from '@/components/ThanksText';
+import Link from 'next/link';
+import { Icon } from '@/components/Icon';
+import { Roll, Words } from '@/components/Roll';
 import { PAGES } from '@/content/site';
 
 export const metadata: Metadata = {
-  title: 'Brief bien reçu',
+  title: 'Demande reçue',
   robots: { index: false, follow: false },
 };
 
@@ -13,9 +14,14 @@ export default function MerciPage() {
   const t = PAGES.thanks;
   return (
     <section className="wrap ptop halo thanks">
-      <Suspense fallback={<ThanksFallback t={t} />}>
-        <ThanksText t={t} />
-      </Suspense>
+      <h1 className="big thx-title">
+        <Words text={t.title} />
+      </h1>
+      <p className="thx-txt rv">{t.text}</p>
+      <Link className="thx-btn rv" href="/">
+        <Roll>{t.back}</Roll>
+        <Icon name="arr" />
+      </Link>
     </section>
   );
 }
