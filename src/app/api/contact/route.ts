@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
       if (confirm) {
         const firstName = name.split(/\s+/)[0];
         const intro = (String(s?.confirm_text ?? '').trim() ||
-          `Bonjour {prénom},\n\nMerci pour votre message, je l'ai bien reçu. Je reviens vers vous sous 48 heures pour en parler.\n\nÀ très vite,\nSeynabou Mbaye\nGraphiste | Brand Identity Designer`
+          `Bonjour {prénom},\n\nJe reviens vers vous sous 48 heures pour en parler.\n\nÀ très vite,\nSeynabou Mbaye\nGraphiste | Brand Identity Designer`
         ).replace(/\{\s*pr[ée]nom\s*\}/gi, firstName);
         const { html, text, subject } = clientConfirmationEmail({
           firstName,
