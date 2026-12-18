@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
     // Emails : lus et envoyés après la réponse, pour que le visiteur n'attende pas.
     const { data: s } = await sb
       .from('settings')
-      .select('email, whatsapp, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color')
+      .select('email, notify_enabled, notify_email, confirm_enabled, confirm_text, accent_color, instagram_url, behance_url, linkedin_url')
       .maybeSingle();
     const accent = (s?.accent_color as string) || '#00638E';
     const canConfirm = isGmailConfigured() || (isEmailConfigured() && hasOwnDomain());
@@ -135,21 +135,21 @@ export async function POST(req: NextRequest) {
         const intro = (String(s?.confirm_text ?? '').trim() ||
           `Bonjour {prénom},\n\nMerci pour votre message, je l'ai bien reçu. Je reviens vers vous sous 48 heures pour en parler.\n\nÀ très vite,\nSeynabou Mbaye\nGraphiste | Brand Identity Designer`
         ).replace(/\{\s*pr[ée]nom\s*\}/gi, firstName);
-        const rows: [string, string][] = [
-          ['Nom', name],
-          ['Email', email],
-          ...(phone ? ([['Téléphone', phone]] as [string, string][]) : []),
-          ['Type de projet', projectType],
-          ['Votre message', message],
-        ];
-        const wa = String(s?.whatsapp ?? '').replace(/\D/g, '');
         const { html, text, subject } = clientConfirmationEmail({
           firstName,
           intro,
-          rows,
+          name,
+          email,
+          phone: phone || undefined,
+          projectType,
+          message,
           accent,
           siteUrl: SITE_URL,
-          whatsappUrl: wa && !/^2210+$/.test(wa) ? `https://wa.me/${wa}` : undefined,
+          links: [
+            { label: 'Instagram', url: String(s?.instagram_url ?? '') },
+            { label: 'Behance', url: String(s?.behance_url ?? '') },
+            { label: 'LinkedIn', url: String(s?.linkedin_url ?? '') },
+          ],
         });
         const mail = { to: email, replyTo: EMAIL.test(s?.email ?? '') ? s!.email : undefined, subject, html, text };
         jobs.push(isGmailConfigured() ? sendGmail(mail) : sendEmail(mail));
