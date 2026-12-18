@@ -177,3 +177,21 @@ html[data-mode=light] .app{--blue2:color-mix(in srgb,var(--blue) 12%,transparent
 .slot img{height:170px}
 .day h3{flex-wrap:wrap;row-gap:4px}
 .tabs button{flex:none}
+
+/* Créateur de couverture bento */
+.bento-cv{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line);margin-bottom:14px}
+.bento-slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bento-slots button{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:13px;cursor:pointer}
+.bento-slots button.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue2)}
+.bento-slots img,.bento-slots i{width:40px;height:40px;border-radius:7px;object-fit:cover;display:block;background:var(--line)}
+.bento-img{position:relative}
+.bento-img b{position:absolute;top:4px;left:4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--blue);color:#fff;font-size:11px;display:grid;place-items:center}
+.bento-opts{display:flex;gap:24px;flex-wrap:wrap}
+.bento-opts label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{height:38px;padding:0 14px;background:var(--s2);color:var(--soft);border:0;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--blue);color:#fff}
+.sw{display:flex;gap:8px;align-items:center}
+.sw button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.sw input[type=color]{width:38px;height:38px;padding:2px;border-radius:50%;cursor:pointer}

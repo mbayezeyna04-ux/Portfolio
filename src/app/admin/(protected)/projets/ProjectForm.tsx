@@ -10,6 +10,7 @@ import { AdminIcon } from '../../AdminIcon';
 import { Head } from '../Head';
 import { Modal, useUI } from '../ui';
 import { saveProject, type ProjectInput } from './actions';
+import { BentoMaker } from './BentoMaker';
 
 type Props = {
   project: AdminProject | null;
@@ -65,6 +66,9 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
   const [d, setD] = useState<Draft>(() => (project ? fromProject(project) : blank()));
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [bento, setBento] = useState(false);
+  /* Couvertures bento créées pendant cette visite, en attendant que la liste des images se recharge. */
+  const [added, setAdded] = useState<AdminMedia[]>([]);
   const titleRef = useRef<HTMLInputElement>(null);
   const isNew = !project;
 
@@ -79,9 +83,15 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
     setDirty(true);
   };
 
-  const mediaById = useMemo(() => new Map(media.map((m) => [m.id, m])), [media]);
+  const allMedia = useMemo(() => [...added.filter((a) => !media.some((m) => m.id === a.id)), ...media], [added, media]);
+  const mediaById = useMemo(() => new Map(allMedia.map((m) => [m.id, m])), [allMedia]);
   // Les photos de Seynabou (accueil, à propos) ne servent pas de visuels de projet.
-  const pickable = media.filter((m) => !m.usedBy.includes('Photos du site'));
+  const pickable = allMedia.filter((m) => !m.usedBy.includes('Photos du site'));
+  // Pour le bento : les images de la galerie du projet d'abord, puis les autres (sans les anciennes couvertures bento).
+  const bentoImages = [
+    ...d.galleryIds.map((id) => mediaById.get(id)).filter((m): m is AdminMedia => !!m),
+    ...pickable.filter((m) => !d.galleryIds.includes(m.id) && !m.name.startsWith('couverture-bento-')),
+  ];
   const cover = d.coverId ? mediaById.get(d.coverId) : undefined;
   const sortedCats = [...categories].sort((a, b) => a.position - b.position);
   const catLabel = sortedCats
@@ -225,7 +235,13 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
           </div>
 
           <div className="card mb">
-            <h2>Image de couverture</h2>
+            <div className="line" style={{ marginBottom: 12 }}>
+              <h2 style={{ margin: 0 }}>Image de couverture</h2>
+              <button type="button" className="btn" onClick={() => setBento(true)} disabled={!pickable.length}>
+                <AdminIcon name="grid" />
+                Créer une couverture bento
+              </button>
+            </div>
             {pickable.length ? (
               <div className="pick" role="radiogroup" aria-label="Image de couverture">
                 {pickable.map((m) => (
@@ -306,6 +322,18 @@ export function ProjectForm({ project, categories, media, featuredOthers }: Prop
           </div>
         </div>
       </div>
+
+      <BentoMaker
+        open={bento}
+        onClose={() => setBento(false)}
+        title={d.title.trim()}
+        images={bentoImages}
+        onCreated={(m) => {
+          setAdded((x) => [m, ...x]);
+          set('coverId', m.id);
+          router.refresh();
+        }}
+      />
 
       <Modal open={preview} onClose={() => setPreview(false)} wide>
         <div className="line" style={{ marginBottom: 14 }}>
