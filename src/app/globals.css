@@ -100,7 +100,7 @@ main{padding-top:100px}
 .proc .side p{color:var(--soft);font-size:18px;max-width:380px;margin:18px 0 0}
 .proc .side small{display:block;margin-top:26px;color:var(--mute);font-size:15px;max-width:380px}
 .stack{--st:120px;display:grid;gap:22px;padding-bottom:10px}
-.scard{position:sticky;border-radius:22px;padding:clamp(22px,3vw,34px);min-height:240px;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--glassb);transform-origin:top center;transition:transform .25s ease-out,filter .25s}
+.scard{position:sticky;border-radius:22px;padding:clamp(22px,3vw,34px);min-height:240px;background:var(--bg2);border:1px solid var(--glassb);transform-origin:top center;transition:transform .25s ease-out,filter .25s}
 .scard .top{display:flex;align-items:center;gap:14px}
 .chip{display:inline-grid;place-items:center;min-width:58px;height:44px;padding:0 10px;border-radius:12px;background:var(--chip);color:var(--chipt);font-size:20px;font-weight:700;letter-spacing:-.01em}
 .scard svg{width:26px;height:26px;color:var(--acct);margin-left:auto}
@@ -123,6 +123,9 @@ main{padding-top:100px}
 .card.hide{display:none}
 .pj-cover img{width:100%}
 .pj-cover{border-radius:16px;overflow:hidden;animation:clip 1.1s cubic-bezier(.7,0,.2,1) both}
+/* Couverture carrée ou verticale : affichée en entier, centrée, sans dépasser la hauteur de l'écran. */
+.pj-cover.tall{border-radius:0;overflow:visible;display:flex;justify-content:center}
+.pj-cover.tall img{width:auto;max-width:100%;height:auto;max-height:min(78vh,720px);border-radius:16px}
 @keyframes clip{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .pj-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-block:1px solid var(--line);padding:22px 0;margin:36px 0}
 .pj-meta span{display:block;color:var(--mute);font-size:14px}.pj-meta b{font-weight:600}
@@ -256,7 +259,8 @@ html[data-mode=light] .halo::before{opacity:.75}
 .grid .card .im{border-radius:14px}
 .grid .card .meta{padding:2px 8px 6px}
 /* Les cartes empilées gardent un fond plus dense, pour que la carte du dessous ne se lise pas à travers. */
-.scard{background:var(--lg),var(--card)!important}
+/* Cartes « Comment je travaille » : reflet de verre sur un fond plein, pour ne plus voir le texte des cartes de dessous. */
+.scard{background:var(--lg),var(--bg2)!important}
 .scard,.mnav{backdrop-filter:blur(28px) saturate(180%)!important;}
 .mnav{background:var(--lg),var(--card)!important}
 @supports not (backdrop-filter:blur(1px)){.glass,.sv,.cf,.faq,.scard,.grid .card{background:var(--bg2)!important}}

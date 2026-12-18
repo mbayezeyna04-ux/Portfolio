@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { InstaGrid } from '@/components/InstaGrid';
 import { categoriesLabel } from '@/components/ProjectCard';
 import { Roll, Words } from '@/components/Roll';
@@ -9,6 +9,17 @@ import { PAGES } from '@/content/site';
 import { getProject, getProjects } from '@/lib/content';
 
 type Props = { params: Promise<{ slug: string }> };
+
+/* Anciennes adresses de projets (avant le nettoyage du 18 décembre 2026) : on renvoie vers la nouvelle. */
+const OLD_SLUGS: Record<string, string> = {
+  'gkow-spa': 'glow-spa',
+  'maison-afrik-2': 'maison-afrik',
+  'obsidian-2': 'obsidian',
+  'ocea-2': 'ocea',
+  'studio-horizon-3': 'studio-horizon',
+  'clarvya-2': 'clarvya',
+  jmbhvghyf: 'zeynaaa',
+};
 
 // Les projets ajoutés plus tard dans le dashboard ont aussi leur page.
 export const dynamicParams = true;
@@ -33,7 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const [p, all] = await Promise.all([getProject(slug), getProjects()]);
-  if (!p) notFound();
+  if (!p) {
+    const to = OLD_SLUGS[slug];
+    if (to && all.some((x) => x.slug === to)) permanentRedirect(`/realisations/${to}`);
+    notFound();
+  }
   const next = all[(all.findIndex((x) => x.slug === p.slug) + 1) % all.length];
   const t = PAGES.project;
   /* Les projets Social Media s'affichent en grille façon Instagram. */
@@ -47,7 +62,7 @@ export default async function ProjectPage({ params }: Props) {
       <h1 className="big" style={{ fontSize: 'clamp(48px,8vw,110px)', marginTop: 26 }}>
         <Words text={p.title} />
       </h1>
-      <div className="pj-cover" style={{ marginTop: 40 }}>
+      <div className={`pj-cover${p.cover.height >= p.cover.width * 0.9 ? ' tall' : ''}`} style={{ marginTop: 40 }}>
         <Image src={p.cover.path} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} priority sizes="(max-width:1240px) 92vw, 1150px" />
       </div>
       <div className="pj-meta rv">

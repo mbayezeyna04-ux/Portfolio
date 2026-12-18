@@ -6,15 +6,39 @@ import { BeltCard } from '@/components/ProjectCard';
 import { ProcessStack } from '@/components/ProcessStack';
 import { Ribbon } from '@/components/Ribbon';
 import { Roll, Words } from '@/components/Roll';
-import { getFeaturedProjects, getHome, getPhotos, getProcess } from '@/lib/content';
+import { getFeaturedProjects, getHome, getPhotos, getProcess, getSettings } from '@/lib/content';
+import { SITE_URL } from '@/lib/site-url';
 
 export const metadata = { alternates: { canonical: '/' } };
 
 export default async function HomePage() {
-  const [home, process, photos, featured] = await Promise.all([getHome(), getProcess(), getPhotos(), getFeaturedProjects()]);
+  const [home, process, photos, featured, settings] = await Promise.all([getHome(), getProcess(), getPhotos(), getFeaturedProjects(), getSettings()]);
+
+  /* Fiche d'identité pour Google (invisible pour les visiteurs) : relie le site à la personne et à ses profils. */
+  const fullName = `${home.firstName} ${home.lastName}`.trim();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#seynabou`,
+        name: fullName,
+        jobTitle: home.roleParts.filter(Boolean).join(' | '),
+        description: settings.seoDescription,
+        url: SITE_URL,
+        image: photos.home.path.startsWith('http') ? photos.home.path : `${SITE_URL}${photos.home.path}`,
+        email: settings.email ? `mailto:${settings.email}` : undefined,
+        address: { '@type': 'PostalAddress', addressLocality: 'Dakar', addressCountry: 'SN' },
+        knowsAbout: ['Identité visuelle', 'Logo', 'Charte graphique', 'Packaging', 'Social media'],
+        sameAs: settings.socials.map((x) => x.url).filter((u) => /^https?:\/\//.test(u)),
+      },
+      { '@type': 'WebSite', '@id': `${SITE_URL}/#site`, url: SITE_URL, name: fullName, inLanguage: 'fr', publisher: { '@id': `${SITE_URL}/#seynabou` } },
+    ],
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <section className="wrap hero anim">
         <div className="txt">
           <h1 className="big">

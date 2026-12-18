@@ -2,19 +2,20 @@
 
 import { useEffect, useRef } from 'react';
 
-/* Ruban animé de l'accueil : cinq tracés en dégradé qui se dessinent et s'effacent en se chevauchant. */
+/* Ruban animé de l'accueil : cinq tracés en dégradé qui se dessinent et s'effacent en se chevauchant.
+   Les tracés évitent le visage et le foulard de la photo. */
 
 const PATHS = [
   'M60 300 C160 360 300 340 350 270 C400 200 370 110 300 120 C220 130 230 250 320 290 C410 330 540 300 600 230',
-  'M560 80 L490 300 L640 110 L580 330 L740 130 L690 350 L840 160 L800 380',
-  'M1100 70 C990 60 950 160 1020 220 C1090 280 1130 330 1100 400 C1070 460 980 460 930 430',
+  'M480 80 L410 300 L560 110 L500 330 L660 130 L610 350 L760 160 L720 380',
+  'M1150 230 C1060 220 1020 290 1075 335 C1130 380 1160 420 1135 465 C1110 510 1030 510 985 485',
   'M650 360 C700 320 790 330 800 390 C810 450 730 470 690 440 C650 410 680 350 760 350 C840 350 900 390 960 420',
   'M120 140 C200 60 330 80 330 180 C330 280 180 300 170 220 C160 140 300 120 420 190 C540 260 620 230 700 150',
 ];
 const GRADIENTS: [number, number, number, number][] = [
   [60, 300, 600, 230],
-  [560, 80, 800, 380],
-  [1100, 70, 930, 430],
+  [480, 80, 720, 380],
+  [1150, 230, 985, 485],
   [650, 360, 960, 420],
   [120, 140, 700, 150],
 ];
